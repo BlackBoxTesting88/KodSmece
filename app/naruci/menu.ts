@@ -4,11 +4,25 @@ export type Category = 'burgeri' | 'giros' | 'palacinke';
 export type MenuItem = {
   id: string;
   category: Category;
+  pancakeType?: 'slatke' | 'slane';
+  isBundle?: boolean;
   name: string;
   price: number;
   photo: string;
   description: string;
   ingredients: string[];
+};
+
+// Promo cenu i sadržaj komba menjati ovde, zajedno za reklamu i korpu.
+export const promoCombo: MenuItem = {
+  id: 'smecin-kombo',
+  category: 'giros',
+  isBundle: true,
+  name: 'Šmecin kombo',
+  price: 990,
+  photo: '24.webp',
+  description: 'Giros, čokoladna palačinka i Coca-Cola u limenci po jednoj kombo ceni.',
+  ingredients: ['Giros u tortilji', 'Čokoladna palačinka', 'Coca-Cola · limenka 0,33 l'],
 };
 
 export const menu: MenuItem[] = [
@@ -32,7 +46,8 @@ export const menu: MenuItem[] = [
   { id: 'palacinka-poneti', category: 'palacinke', name: 'Palačinka za poneti', price: 490, photo: '03.webp', description: "Rolovana slatka palačinka u kutiji.", ingredients: ["Palačinka", "Čokoladni krem", "Beli krem", "Mleveni keks", "Čokoladna dekoracija"] },
   { id: 'palacinka-dva-preliva', category: 'palacinke', name: 'Palačinka sa dva preliva', price: 550, photo: '16.webp', description: "Dva kremasta preliva i mrvljeni keks.", ingredients: ["Palačinka", "Čokoladni krem", "Beli krem", "Mleveni keks"] },
   { id: 'palacinka-klasik', category: 'palacinke', name: 'Klasična palačinka', price: 390, photo: '30.webp', description: "Jednostavna slatka palačinka sa kremom.", ingredients: ["Palačinka", "Čokoladni krem", "Mleveni keks"] },
-  { id: 'palacinka-povrce', category: 'palacinke', name: 'Palačinka sa povrćem', price: 620, photo: '06.webp', description: "Slana palačinka sa povrćem i prelivom.", ingredients: ["Palačinka", "Zelena salata", "Kukuruz", "Paprika", "Beli sos"] },
-  { id: 'palacinka-slana', category: 'palacinke', name: 'Slana palačinka', price: 590, photo: '11.webp', description: "Slana palačinka sa kremastim punjenjem.", ingredients: ["Palačinka", "Sir", "Pavlaka", "Začini", "Preliv"] },
+  { id: 'palacinka-povrce', category: 'palacinke', pancakeType: 'slane', name: 'Palačinka sa povrćem', price: 620, photo: '06.webp', description: "Slana palačinka sa povrćem i prelivom.", ingredients: ["Palačinka", "Zelena salata", "Kukuruz", "Paprika", "Beli sos"] },
+  { id: 'palacinka-slana', category: 'palacinke', pancakeType: 'slane', name: 'Slana palačinka', price: 590, photo: '11.webp', description: "Slana palačinka sa kremastim punjenjem.", ingredients: ["Palačinka", "Sir", "Pavlaka", "Začini", "Preliv"] },
   { id: 'palacinke-porcija', category: 'palacinke', name: 'Rolovane palačinke — porcija', price: 690, photo: '13.webp', description: "Porcija rolanih palačinki za deljenje.", ingredients: ["Palačinke", "Krem punjenje"] },
+  promoCombo,
 ];

@@ -11,7 +11,7 @@ npm run dev
 
 Adresa: http://127.0.0.1:3200/
 
-Razvojni skript zaustavlja samo prethodni server ovog projekta na portu 3200, čisti njegov razvojni keš i otvara sajt. Za pokretanje bez otvaranja pregledača: `npm run dev -- --no-open`.
+`npm run dev` zaustavlja prethodne razvojne procese ovog projekta, čuva razvojni keš i otvara sajt. Za čišćenje razvojnog keša i ponovno pokretanje koristi `npm run dev:clean`. Za pokretanje bez otvaranja pregledača dodaj `-- --no-open`.
 
 ## Provere
 

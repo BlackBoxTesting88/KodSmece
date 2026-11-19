@@ -10,6 +10,7 @@ import HoursStatus from './components/hours-status';
 import SocialIcons from './components/social-icons';
 import StickerPeel from './components/sticker-peel';
 import WorldActions from './components/world-actions';
+import ComboPromo from './components/combo-promo';
 
 export default function Home() {
   const [activeChapter, setActiveChapter] = useState('giros');
@@ -31,13 +32,13 @@ export default function Home() {
     <>
   <a className="skip" href="#meni">Preskoči na meni</a>
   <header className="top">
-    <a className="logo" href="#vrh" aria-label="Kod Šmece, početna"><BrandLogo /></a>
+    <Link className="logo" href="/" aria-label="Kod Šmece — izaberi slatki ili slani svet"><BrandLogo /></Link>
     <nav aria-label="Glavna navigacija"><a href="#meni">Naš meni</a><a href="#lokacija">Lokacija</a></nav>
     <WorldActions />
   </header>
   <main>
     <GyrosScene />
-    <section className="street-poster" aria-labelledby="street-poster-title">
+    <section className="street-poster" id="svrati" aria-labelledby="street-poster-title">
       <p className="eyebrow">KARAĐORĐEVA 145 / VALJEVO</p>
       <h2 id="street-poster-title">Svrati <em>gladan.</em></h2>
       <div className="poster-photos">
@@ -138,7 +139,7 @@ export default function Home() {
   <footer className="site-footer" id="lokacija">
     <div className="footer-inner">
       <div className="footer-brand">
-        <a className="logo" href="#vrh" aria-label="Kod Šmece, na početak"><BrandLogo /></a>
+        <Link className="logo" href="/" aria-label="Kod Šmece — izaberi slatki ili slani svet"><BrandLogo /></Link>
         <a className="footer-link" href="#vrh">Na početak ↑</a>
         <Link className="footer-link" href="/palacinke/">Slatki svet ↗</Link>
         <SocialIcons />
@@ -154,6 +155,7 @@ export default function Home() {
       </div>
     </div>
   </footer>
+  <ComboPromo triggerId="svrati" />
     </>
   );
 }

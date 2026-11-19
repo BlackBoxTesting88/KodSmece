@@ -8,7 +8,7 @@ export default function WorldChoice() {
   const { count } = useCart();
   return <div className={styles.page}>
     <header className={styles.header}>
-      <span className={styles.wordmark}>KOD ŠMECE<span aria-hidden="true">✳</span></span>
+      <span className={styles.wordmark}>KOD ŠMECE</span>
       <h1>Šta ti se danas jede?</h1>
       <Link href={count ? '/naruci/porudzbina/' : '/naruci/'}>{count ? `Korpa (${count})` : 'Ceo meni'} <span aria-hidden="true">↗</span></Link>
     </header>

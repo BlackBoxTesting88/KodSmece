@@ -47,7 +47,7 @@ const drinks: OptionGroup = {
   ],
 };
 
-export function canCustomize(item: MenuItem) { return item.category === 'giros' || item.category === 'burgeri'; }
+export function canCustomize(item: MenuItem) { return !item.isBundle && (item.category === 'giros' || item.category === 'burgeri'); }
 
 export function optionGroups(item: MenuItem): OptionGroup[] {
   if (!canCustomize(item)) return [];

@@ -14,8 +14,8 @@ for (const name of ['menu', 'modifiers', 'cart-model']) {
   writeFileSync(join(compiled, `${name}.js`), result.outputText);
 }
 const require = createRequire(import.meta.url);
-const { menu } = require(join(compiled, 'menu.js'));
-const { emptySelection, normalizeSelection, optionGroups } = require(join(compiled, 'modifiers.js'));
+const { menu, promoCombo } = require(join(compiled, 'menu.js'));
+const { emptySelection, normalizeSelection, optionGroups, canCustomize } = require(join(compiled, 'modifiers.js'));
 const { makeLine, addLine, changeLine, replaceLine, restoreCart, migrateCart, priceCart, maxQuantity } = require(join(compiled, 'cart-model.js'));
 process.on('exit', () => rmSync(compiled, { recursive: true, force: true }));
 const selection = (optionIds = [], omitted = [], note = '') => ({ optionIds, omitted, note });
@@ -105,4 +105,18 @@ test('quantity cap and pancake quick-add behavior stay consistent', () => {
   assert.equal(changeLine([line], line.key, 1)[0].quantity, maxQuantity);
   assert.deepEqual(changeLine([line], line.key, -maxQuantity), []);
   assert.deepEqual(restoreCart(null), []);
+});
+
+test('promo combo keeps its advertised price through additions, quantities and saved baskets', () => {
+  const line = makeLine(promoCombo.id, selection(['coca-cola', 'kajmak'], ['Crveni luk']), 2);
+  assert.equal(canCustomize(promoCombo), false);
+  assert.deepEqual(line.selection, emptySelection());
+  assert.equal(priceCart([line])[0].unitPrice, promoCombo.price);
+  assert.equal(total([line]), promoCombo.price * 2);
+  const restored = restoreCart({ version: 2, lines: [{ ...line, total: 1, unitPrice: 1 }] });
+  assert.equal(total(restored), promoCombo.price * 2);
+  const plainGyrosWithDrink = makeLine('giros-pita', selection(['coca-cola']));
+  assert.equal(total([plainGyrosWithDrink]), 770);
+  assert.equal(total([line, plainGyrosWithDrink]), promoCombo.price * 2 + 770);
+  assert.equal(priceCart([line])[0].item.ingredients.length, 3);
 });

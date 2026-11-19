@@ -18,6 +18,7 @@ export default function CartReceipt({ showContinue = false, delivery = false }: 
         {lines.map(line => <li key={line.key}>
           <div className="receipt-line-info"><strong>{line.item.name}</strong><span>{money(line.total)}</span></div>
           <p className="receipt-unit-price">{line.quantity} × {money(line.unitPrice)} po porciji</p>
+          {line.item.isBundle && <p className="receipt-unit-price">{line.item.ingredients.join(' · ')}</p>}
           {(line.options.length > 0 || line.selection.omitted.length > 0) && <ul className="receipt-options">
             {line.options.map(option => <li key={option.id}><span>{option.name}</span>{option.price > 0 && <span>+{money(option.price)}</span>}</li>)}
             {line.selection.omitted.map(ingredient => <li key={ingredient}>{withoutIngredient(ingredient)}</li>)}
