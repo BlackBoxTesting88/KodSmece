@@ -3,6 +3,9 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import { addLine, cartKey, changeLine, legacyCartKey, makeLine, migrateCart, priceCart, replaceLine, restoreCart, type CartLine, type PricedLine } from './cart-model';
 import { type MealSelection } from './modifiers';
+import { type Venue } from './menu';
+import { getCartVenues } from './fulfillment';
+import MixedVenuesNotice from './mixed-venues-notice';
 
 export { maxQuantity } from './cart-model';
 export const money = (value: number) => new Intl.NumberFormat('sr-Latn-RS').format(value) + ' RSD';
@@ -22,6 +25,8 @@ type CartContextValue = {
   count: number;
   total: number;
   message: string;
+  venues: Venue[];
+  deliveryOnly: boolean;
   add: (productId: string, selection?: MealSelection, quantity?: number) => void;
   change: (key: string, step: number) => void;
   update: (key: string, selection: MealSelection, quantity: number) => void;
@@ -72,8 +77,11 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const lines = priceCart(cart);
   const count = cart.reduce((sum, line) => sum + line.quantity, 0);
   const total = lines.reduce((sum, line) => sum + line.total, 0);
-  return <CartContext.Provider value={{ cart, lines, ready, count, total, message, add, change, update }}>
+  const venues = getCartVenues(cart);
+  const deliveryOnly = venues.length > 1;
+  return <CartContext.Provider value={{ cart, lines, ready, count, total, message, venues, deliveryOnly, add, change, update }}>
     {children}<p style={{ position: 'absolute', width: 1, height: 1, padding: 0, margin: -1, overflow: 'hidden', clipPath: 'inset(50%)', whiteSpace: 'nowrap', border: 0 }} role="status">{message}</p>
+    {ready && deliveryOnly && <MixedVenuesNotice />}
   </CartContext.Provider>;
 }
 

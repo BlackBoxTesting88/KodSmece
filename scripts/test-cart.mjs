@@ -8,7 +8,7 @@ import ts from 'typescript';
 
 // Exercise the cart's actual pure modules without adding a browser/test dependency.
 const compiled = mkdtempSync(join(tmpdir(), 'smece-cart-test-'));
-for (const name of ['menu', 'modifiers', 'cart-model']) {
+for (const name of ['menu', 'modifiers', 'cart-model', 'fulfillment']) {
   const source = readFileSync(new URL(`../app/naruci/${name}.ts`, import.meta.url), 'utf8');
   const result = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } });
   writeFileSync(join(compiled, `${name}.js`), result.outputText);
@@ -17,6 +17,7 @@ const require = createRequire(import.meta.url);
 const { menu, promoCombo } = require(join(compiled, 'menu.js'));
 const { emptySelection, normalizeSelection, optionGroups, canCustomize } = require(join(compiled, 'modifiers.js'));
 const { makeLine, addLine, changeLine, replaceLine, restoreCart, migrateCart, priceCart, maxQuantity } = require(join(compiled, 'cart-model.js'));
+const { getCartVenues } = require(join(compiled, 'fulfillment.js'));
 process.on('exit', () => rmSync(compiled, { recursive: true, force: true }));
 const selection = (optionIds = [], omitted = [], note = '') => ({ optionIds, omitted, note });
 const total = cart => priceCart(cart).reduce((sum, line) => sum + line.total, 0);
@@ -119,4 +120,41 @@ test('promo combo keeps its advertised price through additions, quantities and s
   assert.equal(total([plainGyrosWithDrink]), 770);
   assert.equal(total([line, plainGyrosWithDrink]), promoCombo.price * 2 + 770);
   assert.equal(priceCart([line])[0].item.ingredients.length, 3);
+});
+
+test('giros and burgers share one pickup venue, while all pancakes use the creperie', () => {
+  assert.deepEqual(getCartVenues([makeLine('giros-pita'), makeLine('burger-klasik')]), ['savory']);
+  assert.deepEqual(getCartVenues([makeLine('palacinka-cokolada'), makeLine('palacinka-slana'), makeLine('palacinka-povrce')]), ['crepes']);
+  assert.deepEqual(getCartVenues([]), []);
+});
+
+test('adding a sweet or savory pancake to giros requires two venues without changing meal prices', () => {
+  for (const pancake of ['palacinka-cokolada', 'palacinka-slana']) {
+    const cart = [makeLine('giros-pita', selection(['coca-cola'])), makeLine(pancake)];
+    const before = total(cart);
+    assert.deepEqual(getCartVenues(cart), ['savory', 'crepes']);
+    assert.equal(total(cart), before);
+  }
+});
+
+test('the giros and pancake promo alone requires delivery despite its giros category', () => {
+  const cart = [makeLine(promoCombo.id)];
+  assert.deepEqual(getCartVenues(cart), ['savory', 'crepes']);
+  assert.equal(total(cart), promoCombo.price);
+});
+
+test('removing the last item from the other venue restores pickup eligibility', () => {
+  const giros = makeLine('giros-pita');
+  const pancake = makeLine('palacinka-slana');
+  const mixed = [giros, pancake];
+  assert.deepEqual(getCartVenues(changeLine(mixed, giros.key, -1)), ['crepes']);
+  assert.deepEqual(getCartVenues(changeLine(mixed, pancake.key, -1)), ['savory']);
+  const withCombo = [...mixed, makeLine(promoCombo.id)];
+  assert.deepEqual(getCartVenues(changeLine(withCombo, giros.key, -1)), ['savory', 'crepes']);
+});
+
+test('restored baskets recalculate venue restrictions from the catalog', () => {
+  const restored = restoreCart({ version: 2, lines: [{ ...makeLine(promoCombo.id), venues: ['savory'] }] });
+  assert.deepEqual(getCartVenues(restored), ['savory', 'crepes']);
+  assert.deepEqual(getCartVenues([{ ...makeLine('giros-pita'), quantity: 0 }, makeLine('palacinka-cokolada')]), ['crepes']);
 });

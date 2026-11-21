@@ -45,8 +45,18 @@ export default function SweetWorld() {
   return <div className={styles.page}>
     <a className="skip" href="#ponuda">Preskoči na palačinke</a>
     <header className={styles.header}>
+      <svg className={styles.logoFilter} aria-hidden="true" focusable="false" width="0" height="0">
+        <defs>
+          <filter id="sweet-logo-no-black" colorInterpolationFilters="sRGB">
+            <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  4 4 4 0 -0.2" />
+          </filter>
+        </defs>
+      </svg>
       <Link className={styles.logo} href="/" aria-label="Kod Šmece — izaberi slatki ili slani svet"><BrandLogo sweet /></Link>
-      <nav aria-label="Slatki svet"><a href="#ponuda">Palačinke</a><Link href="/giros/">Slani svet ↗</Link></nav>
+      <nav aria-label="Slatki svet">
+        <a href="#ponuda">Palačinke <span aria-hidden="true">↓</span></a>
+        <Link href="/giros/">Slani svet <span aria-hidden="true">↗</span></Link>
+      </nav>
       <Link className={styles.cartLink} href="/naruci/porudzbina/">Korpa <span data-cart-count>{count}</span></Link>
     </header>
     <main>
@@ -132,13 +142,36 @@ export default function SweetWorld() {
           <Link className={styles.textLink} href="/naruci/">Zaviri i u slanu ponudu <span aria-hidden="true">↗</span></Link>
         </div>
       </section>
-      <section className={styles.bajadera} aria-labelledby="bajadera-title">
-        <div className={styles.bajaderaCopy}><p className={styles.eyebrow}>IZ ŠMECINOG SLATKOG SVETA</p><h2 id="bajadera-title">Bajadera.<br /><em>Za pamćenje.</em></h2><p>Neke palačinke zaslužuju<br />posebno mesto.</p><a className={styles.lightButton} href="#ponuda">Pronađi svoj slatki izbor <span aria-hidden="true">↗</span></a><span className={styles.bajaderaStamp} aria-hidden="true">Još samo<br />jedan griz.</span></div>
-        <figure className={styles.bajaderaPhoto}><img src={assetPath('/assets/bajadera-poster.webp')} alt="Šmecin poster Bajadera palačinke, sa prelivom i lešnicima" width="900" height="1600" loading="lazy" /></figure>
+      <section className={styles.bajadera} id="bajadera" aria-labelledby="bajadera-title">
+        <div className={styles.bajaderaCopy}>
+          <p className={styles.eyebrow}>IZ ŠMECINOG SLATKOG SVETA</p>
+          <h2 id="bajadera-title">Bajadera.<br /><em>Za pamćenje.</em></h2>
+          <p>Neke palačinke zaslužuju<br />posebno mesto.</p>
+          <a className={styles.lightButton} href="#ponuda">Pronađi svoj slatki izbor <span aria-hidden="true">↗</span></a>
+          <span className={styles.bajaderaStamp} aria-hidden="true">Još samo<br />jedan griz.</span>
+        </div>
+        <div className={styles.bajaderaVisual}>
+          <span className={styles.bajaderaNote} aria-hidden="true">Slatki<br />specijal.</span>
+          <figure className={styles.bajaderaPhoto}><img src={assetPath('/assets/bajadera-poster.webp')} alt="Šmecin poster Bajadera palačinke, sa prelivom i lešnicima" width="900" height="1600" loading="lazy" /></figure>
+        </div>
       </section>
-      <section className={styles.together} aria-labelledby="together-title">
-        <div className={styles.togetherCopy}><p className={styles.eyebrow}>SLATKO + SLANO / ISTA EKIPA</p><h2 id="together-title">Različiti ukusi.<br /><em>Jedna korpa.</em></h2><p>Ti palačinku. Neko giros.<br />Sve stiže u jednoj porudžbini.</p><Link className={styles.primary} href="/giros/">Zaviri u slani svet <span aria-hidden="true">↗</span></Link></div>
-        <div className={styles.togetherPhoto}><img src={assetPath('/assets/gyros-hero.png')} alt="Giros u Šmecinom papiru" width="1000" height="1500" loading="lazy" /><span aria-hidden="true">The King<br />of Gyros.</span></div>
+      <section className={styles.together} id="slani-svet" aria-labelledby="together-title">
+        <div className={styles.togetherInner}>
+          <div className={styles.worldBridge}>
+            <p className={styles.eyebrow}>SLATKO + SLANO / ISTA EKIPA</p>
+            <span aria-hidden="true"><i /> SLATKO <b>→</b> SLANO <i /></span>
+          </div>
+          <div className={styles.togetherCopy}>
+            <h2 id="together-title">Različiti ukusi.<br /><em>Jedna korpa.</em></h2>
+            <p>Ti palačinku. Neko giros.<br />Sve stiže u jednoj porudžbini.</p>
+            <Link className={styles.savoryButton} href="/giros/">Zaviri u slani svet <span aria-hidden="true">↗</span></Link>
+          </div>
+          <div className={styles.togetherPhoto}>
+            <span className={styles.gyrosWord} aria-hidden="true">GIROS.</span>
+            <img src={assetPath('/assets/gyros-hero.png')} alt="Giros u Šmecinom papiru" width="1000" height="1500" loading="lazy" />
+            <span className={styles.gyrosStamp} aria-hidden="true">THE KING<br />OF GYROS.</span>
+          </div>
+        </div>
       </section>
     </main>
     <footer className={styles.footer}>

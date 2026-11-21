@@ -48,4 +48,10 @@ Rezultat je folder `out/`. Putanje fotografija i ilustracija prolaze kroz `app/a
 - `public/assets/`: optimizovane fotografije, logotipi i ilustracije.
 - `SlikeHrana/`: dostavljene izvorne fotografije.
 
-Trenutna verzija čuva korpu u pregledaču. Prava naplata, obrada porudžbina i paneli za lokale povezuju se sa backend sistemom; GitHub Pages prikazuje statički frontend.
+Za jela iz jednog lokala pregled porudžbine podržava dostavu ili lično preuzimanje (`fulfillment: delivery | pickup`), uz karticu online ili gotovinu pri preuzimanju (`payment: card | cash`). Giros i burgeri pripadaju slanom lokalu, a sve palačinke, uključujući slane, palačinkarnici. Promo giros + palačinka ima oba lokala eksplicitno navedena u `menu.ts`.
+
+Mešovita korpa dozvoljava samo dostavu. Obaveštenje se prikazuje čim se takva korpa formira ili obnovi iz pregledača, a objašnjenje ostaje u korpi i pregledu. Lično preuzimanje je onemogućeno; kupac mora izričito odabrati dostavu. Posle uklanjanja svih jela jednog lokala preuzimanje je ponovo dostupno. Cena dostave ostaje neusaglašena i ne dodaje se u međuzbir. Tačnu adresu palačinkarnice treba dodati kada je potvrđena; do tada prikaz navodi lokal bez adrese.
+
+Adresa je obavezna za dostavu. Gotovina se plaća dostavljaču ili u lokalu, zavisno od izbora preuzimanja. Oba izbora se prikazuju u pregledu porudžbine; promena izbora, podataka ili sadržaja korpe poništava prethodni pregled. Backend pri prijemu porudžbine mora ponovo proveriti lokale iz kataloga i odbiti lično preuzimanje mešovite korpe.
+
+Trenutna verzija čuva korpu u pregledaču. Dugme za pregled ne šalje stvarnu porudžbinu niti pokreće naplatu. Prava naplata, obrada porudžbina i paneli za lokale povezuju se sa backend sistemom; GitHub Pages prikazuje statički frontend.

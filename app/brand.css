@@ -165,8 +165,9 @@ body .shop-page { --shop-light: #191715; --shop-line: #ffffff26; background: #07
 .shop-page .shop-primary:hover { color: #070707; background: #fff2e5; }
 .shop-page .checkout-fields input, .shop-page .checkout-fields textarea { background: #0e0d0c; color: #fff2e5; border-color: #ffffff30; }
 .shop-page .fulfillment-choices label:has(:checked) { background: #fd89221b; }
-.shop-page .card-payment-note { background: #fd892212; border-color: #fd892260; }
-.shop-page .card-payment-note p, .shop-page .order-form [data-pickup], .shop-page .delivery-note { color: #c1b3a3; }
+.shop-page .payment-note { background: #fd892212; border-color: #fd892260; }
+.shop-page .payment-note p, .shop-page .order-form [data-pickup], .shop-page .delivery-note, .shop-page .receipt-methods dt { color: #c1b3a3; }
+.shop-page .cart-location-note p, .shop-page .checkout-location-note p { color: #d9c6b3; }
 .shop-page .checkout-confirmation { background: #292018; color: #fff2e5; }
 .shop-page .shop-footer, .shop-page .mobile-basket { background: #070707; color: #fff2e5; }
 .shop-footer .brand-logo { width: 145px; }

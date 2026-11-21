@@ -5,14 +5,15 @@ import { useState } from 'react';
 import { maxQuantity, money, useCart } from './cart';
 import { canCustomize, withoutIngredient } from './modifiers';
 import MealCustomizer from './meal-customizer';
+import { mixedVenuesMessage } from './fulfillment';
 
-export default function CartReceipt({ showContinue = false, delivery = false }: { showContinue?: boolean; delivery?: boolean }) {
-  const { lines, count, ready, total, change, update } = useCart();
+export default function CartReceipt({ showContinue = false, delivery = false, payment }: { showContinue?: boolean; delivery?: boolean; payment?: 'card' | 'cash' }) {
+  const { lines, count, ready, total, change, update, deliveryOnly } = useCart();
   const [editingKey, setEditingKey] = useState<string | null>(null);
   const editingLine = lines.find(line => line.key === editingKey);
   return <>
     <aside className="shop-receipt" aria-labelledby="cart-title">
-      <span className="shop-receipt-label">KOD ŠMECE / VALJEVO 145</span>
+      <span className="shop-receipt-label">KOD ŠMECE / VALJEVO</span>
       <h2 id="cart-title">Tvoja korpa.</h2>
       {!ready ? <p className="shop-empty" role="status">Učitavanje korpe…</p> : !count ? <p className="shop-empty">Korpa je prazna.</p> : <ul className="receipt-lines">
         {lines.map(line => <li key={line.key}>
@@ -32,6 +33,11 @@ export default function CartReceipt({ showContinue = false, delivery = false }: 
         </li>)}
       </ul>}
       <p className="shop-total"><span>Međuzbir</span><strong data-cart-total>{money(total)}</strong></p>
+      {deliveryOnly && <div className="cart-location-note"><strong>Dva lokala · samo dostava</strong><p>{mixedVenuesMessage}</p></div>}
+      {payment && count > 0 && <dl className="receipt-methods">
+        <div><dt>Preuzimanje</dt><dd>{delivery ? 'Dostava' : deliveryOnly ? 'Izaberi dostavu' : 'Lično preuzimanje'}</dd></div>
+        <div><dt>Plaćanje</dt><dd>{payment === 'cash' ? 'Gotovina pri preuzimanju' : 'Kartica online'}</dd></div>
+      </dl>}
       {showContinue && count > 0 && <Link className="shop-primary" href="/naruci/porudzbina/">Pregled porudžbine <span aria-hidden="true">↗</span></Link>}
       {delivery && count > 0 && <small className="delivery-note">Međuzbir ne obuhvata dostavu.</small>}
     </aside>

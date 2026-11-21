@@ -1,11 +1,13 @@
 // Probni artikli, sastavi i cene u RSD. Zameniti potvrđenim jelovnikom i receptima pre aktivacije porudžbina.
 export type Category = 'burgeri' | 'giros' | 'palacinke';
+export type Venue = 'savory' | 'crepes';
 
 export type MenuItem = {
   id: string;
   category: Category;
   pancakeType?: 'slatke' | 'slane';
   isBundle?: boolean;
+  venues?: Venue[];
   name: string;
   price: number;
   photo: string;
@@ -18,6 +20,7 @@ export const promoCombo: MenuItem = {
   id: 'smecin-kombo',
   category: 'giros',
   isBundle: true,
+  venues: ['savory', 'crepes'],
   name: 'Šmecin kombo',
   price: 990,
   photo: '24.webp',
