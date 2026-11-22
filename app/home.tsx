@@ -11,6 +11,7 @@ import SocialIcons from './components/social-icons';
 import StickerPeel from './components/sticker-peel';
 import WorldActions from './components/world-actions';
 import ComboPromo from './components/combo-promo';
+import { LegalFooterLink } from './legal/legal-links';
 
 export default function Home() {
   const [activeChapter, setActiveChapter] = useState('giros');
@@ -143,6 +144,7 @@ export default function Home() {
         <a className="footer-link" href="#vrh">Na početak ↑</a>
         <Link className="footer-link" href="/palacinke/">Slatki svet ↗</Link>
         <SocialIcons />
+        <LegalFooterLink />
       </div>
       <div className="footer-location">
         <p className="eyebrow">SVRATI</p>

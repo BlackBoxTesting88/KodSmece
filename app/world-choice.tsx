@@ -1,5 +1,6 @@
 'use client';
 import Link from 'next/link';
+import { LegalFooterLink } from './legal/legal-links';
 import { assetPath } from './asset-path';
 import { useCart } from './naruci/cart';
 import styles from './world-choice.module.css';
@@ -31,5 +32,6 @@ export default function WorldChoice() {
         <div className={styles.panelBottom}><span>Uđi u slatki svet</span><span className={styles.arrow} aria-hidden="true">↗</span></div>
       </Link>
     </main>
+    <footer className={styles.legalFooter}><LegalFooterLink /></footer>
   </div>;
 }

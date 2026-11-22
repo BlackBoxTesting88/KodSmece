@@ -9,6 +9,7 @@ import ComboPromo from '../components/combo-promo';
 import { money, useCart } from '../naruci/cart';
 import { menu } from '../naruci/menu';
 import styles from './sweet-world.module.css';
+import { LegalFooterLink } from '../legal/legal-links';
 
 const pancakes = menu.filter(item => item.category === 'palacinke');
 const pancakeFilters = [
@@ -177,7 +178,7 @@ export default function SweetWorld() {
     <footer className={styles.footer}>
       <div className={styles.footerBrand}><Link href="/" aria-label="Kod Šmece — izbor sveta"><BrandLogo sweet /></Link><SocialIcons /></div>
       <div><span className={styles.footerLabel}>VIDIMO SE KOD ŠMECE</span><address><a href="https://www.google.com/maps/search/?api=1&query=Kara%C4%91or%C4%91eva+145+Valjevo">Karađorđeva 145, Valjevo ↗</a></address><HoursStatus /></div>
-      <div className={styles.footerLinks}><a href="tel:+381649334933">064 9334 933</a><Link href="/giros/">Slani svet ↗</Link><Link href="/naruci/">Ceo meni ↗</Link><a href="#vrh">Na početak ↑</a></div>
+      <div className={styles.footerLinks}><a href="tel:+381649334933">064 9334 933</a><Link href="/giros/">Slani svet ↗</Link><Link href="/naruci/">Ceo meni ↗</Link><a href="#vrh">Na početak ↑</a><LegalFooterLink /></div>
     </footer>
     <ComboPromo triggerId="pancake-products" variant="sweet" />
     {count > 0 && <Link href="/naruci/porudzbina/" className={styles.basket}><span>Korpa <b>{count}</b></span><strong>{money(total)} <span aria-hidden="true">↗</span></strong></Link>}

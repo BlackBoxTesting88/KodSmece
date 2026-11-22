@@ -5,6 +5,7 @@ import { useState, type FormEvent } from 'react';
 import { useCart } from '../cart';
 import CartReceipt from '../cart-receipt';
 import ShopFooter from '../shop-footer';
+import { PrivacyNotice, CheckoutTerms } from '../../legal/legal-links';
 import BrandLogo from '../../components/brand-logo';
 import { mixedVenuesMessage } from '../fulfillment';
 
@@ -57,6 +58,7 @@ export default function Checkout() {
                   {needsDeliveryChoice && <button type="button" className="choose-delivery" onClick={() => { setDelivery(true); setConfirmation(null); }}>Pređi na dostavu <span aria-hidden="true">→</span></button>}
                 </div>}
                 {!needsAddress && <p data-pickup>{venues[0] === 'crepes' ? 'Preuzimanje u palačinkarnici Kod Šmece.' : 'Karađorđeva 145, Valjevo'}</p>}
+                <PrivacyNotice />
                 <div className="checkout-fields">
                   <label>Ime i prezime<input name="name" required maxLength={100} /></label>
                   <label>Telefon<input name="phone" type="tel" required maxLength={30} /></label>
@@ -77,6 +79,7 @@ export default function Checkout() {
                   </svg>
                   <div><strong>{payment === 'cash' ? 'Gotovina pri preuzimanju' : 'Plaćanje karticom'}</strong><p id="payment-help">{paymentDescription}</p></div>
                 </div>
+                <CheckoutTerms />
                 <button className="shop-primary" type="submit" disabled={needsDeliveryChoice}>Pregledaj porudžbinu <span aria-hidden="true">↗</span></button>
                 {confirmed && <p className="checkout-confirmation" role="status">Pregled porudžbine je spreman · {delivery ? 'dostava' : 'lično preuzimanje'} · {payment === 'cash' ? 'gotovina pri preuzimanju' : 'kartica online'}.</p>}
               </form>
