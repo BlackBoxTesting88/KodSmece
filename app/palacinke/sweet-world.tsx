@@ -5,43 +5,41 @@ import { assetPath } from '../asset-path';
 import BrandLogo from '../components/brand-logo';
 import SocialIcons from '../components/social-icons';
 import HoursStatus from '../components/hours-status';
-import ComboPromo from '../components/combo-promo';
+import MenuPhoto from '../components/menu-photo';
+import MealCustomizer from '../naruci/meal-customizer';
+import { canCustomize } from '../naruci/modifiers';
+import { crepesSections } from '../naruci/crepes-menu';
+import '../naruci/customizer.css';
 import { money, useCart } from '../naruci/cart';
-import { menu } from '../naruci/menu';
+import { menu, type MenuItem } from '../naruci/menu';
 import styles from './sweet-world.module.css';
 import { LegalFooterLink } from '../legal/legal-links';
 
-const pancakes = menu.filter(item => item.category === 'palacinke');
+const crepes = menu.filter(item => item.menuGroup);
 const pancakeFilters = [
-  { id: 'sve', label: 'Sve palačinke' },
-  { id: 'slatke', label: 'Slatke' },
-  { id: 'slane', label: 'Slane' },
+  { id: 'sve', label: 'Sve' },
+  { id: 'slatko', label: 'Slatko' },
+  { id: 'slano', label: 'Slano' },
+  { id: 'dorucak', label: 'Doručak' },
 ] as const;
 type PancakeFilter = typeof pancakeFilters[number]['id'];
 
 export default function SweetWorld() {
   const { ready, count, total, cart, add } = useCart();
   const [pancakeFilter, setPancakeFilter] = useState<PancakeFilter>('sve');
+  const [selectedItem, setSelectedItem] = useState<MenuItem | null>(null);
   const menuHeading = {
-    sve: {
-      eyebrow: 'PALAČINKE ZA SVAKI UKUS.',
-      title: 'Baš tvoj',
-      description: 'Slatke ili slane — izaberi po svom ukusu.',
-    },
-    slatke: {
-      eyebrow: 'VREME JE ZA NEŠTO SLATKO.',
-      title: 'Tvoj slatki',
-      description: 'Od čokoladnog krema do hrskavog keksa.',
-    },
-    slane: {
-      eyebrow: 'VREME JE ZA NEŠTO SLANO.',
-      title: 'Tvoj slani',
-      description: 'Kad ti se jede nešto slano.',
-    },
+    sve: { eyebrow: 'ZA SVAKI UKUS.', title: 'Baš tvoj', description: 'Slatko, slano i doručak na jednom mestu.' },
+    slatko: { eyebrow: 'VREME JE ZA NEŠTO SLATKO.', title: 'Tvoj slatki', description: 'Od klasičnih palačinki do naših slatkih specijala.' },
+    slano: { eyebrow: 'VREME JE ZA NEŠTO SLANO.', title: 'Tvoj slani', description: 'Slane palačinke, tortilje i italijanski sendviči.' },
+    dorucak: { eyebrow: 'DOBAR DAN POČINJE DOBRIM ZALOGAJEM.', title: 'Za dobro', description: 'Prženice, jaja i brunch. Doručak do 13 h.' },
   }[pancakeFilter];
-  const visiblePancakes = pancakes.filter(item =>
-    pancakeFilter === 'sve' || (item.pancakeType ?? 'slatke') === pancakeFilter,
-  );
+  const visibleSections = crepesSections.filter(section => pancakeFilter === 'sve' || section.course === pancakeFilter);
+
+  function chooseItem(item: MenuItem) {
+    if (canCustomize(item)) setSelectedItem(item);
+    else add(item.id);
+  }
 
   return <div className={styles.page}>
     <a className="skip" href="#ponuda">Preskoči na palačinke</a>
@@ -82,11 +80,11 @@ export default function SweetWorld() {
           <div className={styles.menuHeading}>
             <div>
               <p className={styles.eyebrow}>{menuHeading.eyebrow}</p>
-              <h2 id="pancakes-title">{menuHeading.title}<br /><em>izbor.</em></h2>
+              <h2 id="pancakes-title">{menuHeading.title}<br /><em>{pancakeFilter === 'dorucak' ? 'jutro.' : 'izbor.'}</em></h2>
             </div>
-            <p>{menuHeading.description}<br />Koja je danas tvoja?</p>
+            <p>{menuHeading.description}</p>
           </div>
-          <div className={styles.menuFilters} role="group" aria-label="Vrsta palačinki">
+          <div className={styles.menuFilters} role="group" aria-label="Vrsta ponude">
             {pancakeFilters.map(filter => (
               <button
                 type="button"
@@ -99,48 +97,39 @@ export default function SweetWorld() {
               </button>
             ))}
           </div>
-          <div className={styles.products} id="pancake-products">
-            {visiblePancakes.map(item => {
-              const quantity = cart
-                .filter(line => line.productId === item.id)
-                .reduce((sum, line) => sum + line.quantity, 0);
-
-              return (
-                <article className={styles.product} key={item.id}>
-                  <div className={styles.productPhoto}>
-                    <img
-                      src={assetPath(`/assets/${item.photo}`)}
-                      alt={item.name}
-                      width="585"
-                      height="780"
-                      loading="lazy"
-                    />
-                  </div>
-                  <div className={styles.productDetails}>
-                    <div className={styles.productTitle}>
-                      <h3>{item.name}</h3>
-                      <strong>{money(item.price)}</strong>
+          <div id="pancake-products">
+            {visibleSections.map(section => <section className={styles.menuGroup} key={section.id} aria-labelledby={`group-${section.id}`}>
+              <header className={styles.groupHeading}>
+                <h3 id={`group-${section.id}`}>{section.title}</h3>
+                {section.note && <p>{section.note}</p>}
+              </header>
+              <div className={styles.products}>
+                {crepes.filter(item => item.menuGroup === section.id).map(item => {
+                  const quantity = cart.filter(line => line.productId === item.id).reduce((sum, line) => sum + line.quantity, 0);
+                  const customizable = canCustomize(item);
+                  return <article className={styles.product} key={item.id}>
+                    {customizable ? <button className={`${styles.productPhoto} ${styles.photoButton}`} type="button" disabled={!ready} onClick={() => chooseItem(item)} aria-label={`Pogledaj i prilagodi: ${item.name}`}><MenuPhoto item={item} /></button>
+                      : <div className={styles.productPhoto}><MenuPhoto item={item} /></div>}
+                    <div className={styles.productDetails}>
+                      <div className={styles.productTitle}>
+                        <h4>{customizable ? <button className={styles.nameButton} type="button" disabled={!ready} onClick={() => chooseItem(item)}>{item.name}</button> : item.name}</h4>
+                        <strong>{money(item.price)}</strong>
+                      </div>
+                      <p className={styles.ingredients}>{item.ingredients.join(' · ') || item.description}</p>
+                      {item.fasting && <span className={styles.fasting}>Posno</span>}
+                      <div className={styles.productActions}>
+                        {quantity > 0 && <span className={styles.quantity}>{quantity} u korpi</span>}
+                        <button type="button" disabled={!ready} onClick={() => chooseItem(item)} className={styles.add} aria-label={`${customizable ? 'Prilagodi i dodaj' : 'Dodaj u korpu'}: ${item.name}`}>
+                          <span>{customizable ? 'Izaberi dodatke' : quantity > 0 ? 'Dodaj još' : 'Dodaj'}</span><span className={styles.addIcon} aria-hidden="true">+</span>
+                        </button>
+                      </div>
                     </div>
-                    <p className={styles.ingredients}>{item.ingredients.join(' · ')}</p>
-                    <div className={styles.productActions}>
-                      {quantity > 0 && <span className={styles.quantity}>{quantity} u korpi</span>}
-                      <button
-                        type="button"
-                        disabled={!ready}
-                        onClick={() => add(item.id)}
-                        className={styles.add}
-                        aria-label={`Dodaj u korpu: ${item.name}`}
-                      >
-                        <span>{quantity > 0 ? 'Dodaj još' : 'Dodaj'}</span>
-                        <span className={styles.addIcon} aria-hidden="true">+</span>
-                      </button>
-                    </div>
-                  </div>
-                </article>
-              );
-            })}
+                  </article>;
+                })}
+              </div>
+            </section>)}
           </div>
-          <Link className={styles.textLink} href="/naruci/">Zaviri i u slanu ponudu <span aria-hidden="true">↗</span></Link>
+          <Link className={styles.textLink} href="/naruci/">Zaviri i među girose i burgere <span aria-hidden="true">↗</span></Link>
         </div>
       </section>
       <section className={styles.bajadera} id="bajadera" aria-labelledby="bajadera-title">
@@ -180,7 +169,7 @@ export default function SweetWorld() {
       <div><span className={styles.footerLabel}>VIDIMO SE KOD ŠMECE</span><address><a href="https://www.google.com/maps/search/?api=1&query=Kara%C4%91or%C4%91eva+145+Valjevo">Karađorđeva 145, Valjevo ↗</a></address><HoursStatus /></div>
       <div className={styles.footerLinks}><a href="tel:+381649334933">064 9334 933</a><Link href="/giros/">Slani svet ↗</Link><Link href="/naruci/">Ceo meni ↗</Link><a href="#vrh">Na početak ↑</a><LegalFooterLink /></div>
     </footer>
-    <ComboPromo triggerId="pancake-products" variant="sweet" />
+    {selectedItem && <MealCustomizer item={selectedItem} onClose={() => setSelectedItem(null)} onSave={(selection, quantity) => { add(selectedItem.id, selection, quantity); setSelectedItem(null); }} />}
     {count > 0 && <Link href="/naruci/porudzbina/" className={styles.basket}><span>Korpa <b>{count}</b></span><strong>{money(total)} <span aria-hidden="true">↗</span></strong></Link>}
   </div>;
 }

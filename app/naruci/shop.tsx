@@ -11,11 +11,15 @@ import { money, useCart } from './cart';
 import CartReceipt from './cart-receipt';
 import ShopFooter from './shop-footer';
 import BrandLogo from '../components/brand-logo';
+import MenuPhoto from '../components/menu-photo';
 
 const categories: { id: Category; className: string; label: string; title: string }[] = [
   { id: 'giros', className: 'shop-gyros', label: '01 / THE KING OF GYROS', title: 'Giros.' },
   { id: 'burgeri', className: 'shop-burgers', label: '02 / IZMEĐU DVE ZEMIČKE', title: 'Burgeri.' },
   { id: 'palacinke', className: 'shop-sweets', label: '03 / SLATKA STRANA MENIJA', title: 'Palačinke.' },
+  { id: 'obroci', className: 'shop-sweets', label: '04 / CRÊPES & COFFEE', title: 'Tortilje i sendviči.' },
+  { id: 'dorucak', className: 'shop-sweets', label: '05 / DO 13 H', title: 'Doručak.' },
+  { id: 'deserti', className: 'shop-sweets', label: '06 / JOŠ NEŠTO SLATKO', title: 'Poslastice.' },
 ];
 
 export default function Shop() {
@@ -41,9 +45,7 @@ export default function Shop() {
           <img className="shop-mascot" src={assetPath("/assets/smeca-sticker.svg")}  alt="" />
         </section>
         <nav className="shop-tabs" aria-label="Kategorije menija">
-          <a href="#giros"><span>01</span> Giros</a>
-          <a href="#burgeri"><span>02</span> Burgeri</a>
-          <a href="#palacinke"><span>03</span> Palačinke</a>
+          {categories.map((category, index) => <a href={`#${category.id}`} key={category.id}><span>{String(index+1).padStart(2,'0')}</span> {category.title.replace(/\.$/,'')}</a>)}
         </nav>
         <div className="shop-layout">
           <div className="shop-catalog">
@@ -53,10 +55,10 @@ export default function Shop() {
                 <div className="shop-products">
                   {menu.filter(item => item.category === category.id).map(item => (
                     <article className="product-card" key={item.id}>
-                      {canCustomize(item) ? <button type="button" className="product-photo product-photo-button" disabled={!ready} onClick={() => setSelectedItem(item)} aria-label={`Pogledaj i prilagodi: ${item.name}`}><img src={assetPath(`/assets/${item.photo}`)} alt={item.name} loading="lazy" /></button> : <div className="product-photo"><img src={assetPath(`/assets/${item.photo}`)} alt={item.name} loading="lazy" /></div>}
+                      {canCustomize(item) ? <button type="button" className="product-photo product-photo-button" disabled={!ready} onClick={() => setSelectedItem(item)} aria-label={`Pogledaj i prilagodi: ${item.name}`}><MenuPhoto item={item} /></button> : <div className="product-photo"><MenuPhoto item={item} /></div>}
                       <div className="product-copy">
                         <h3>{canCustomize(item) ? <button className="product-title-button" type="button" disabled={!ready} onClick={() => setSelectedItem(item)}>{item.name}</button> : item.name}</h3>
-                        <p className="product-ingredients">{item.ingredients.join(' · ')}</p>
+                        <p className="product-ingredients">{item.ingredients.join(' · ') || item.description}</p>
                         <span className="product-price">{money(item.price)}</span>
                         <button className="product-add" type="button" disabled={!ready} onClick={() => canCustomize(item) ? setSelectedItem(item) : add(item.id)} aria-label={`${canCustomize(item) ? 'Prilagodi i dodaj' : 'Dodaj u korpu'}: ${item.name}`}>+</button>
                       </div>

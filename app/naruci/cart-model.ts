@@ -1,4 +1,4 @@
-import { menu, type MenuItem } from './menu';
+import { resolveMenuItem, type MenuItem } from './menu';
 import { emptySelection, normalizeSelection, selectedOptions, unitPrice, type MealSelection } from './modifiers';
 
 export const cartKey = 'kod-smece-cart-v2';
@@ -12,7 +12,7 @@ export function lineKey(productId: string, selection: MealSelection) {
 }
 
 export function makeLine(productId: string, rawSelection: unknown = emptySelection(), quantity = 1): CartLine | null {
-  const item = menu.find(product => product.id === productId);
+  const item = resolveMenuItem(productId);
   if (!item || !Number.isInteger(quantity) || quantity <= 0) return null;
   const selection = normalizeSelection(item, rawSelection);
   return { key: lineKey(item.id, selection), productId: item.id, quantity: Math.min(quantity, maxQuantity), selection };
@@ -57,16 +57,15 @@ export function restoreCart(saved: unknown): CartLine[] {
 
 export function migrateCart(saved: unknown): CartLine[] {
   if (!saved || typeof saved !== 'object') return [];
-  return menu.flatMap(item => {
-    const quantity = (saved as Record<string, unknown>)[item.id];
-    const line = makeLine(item.id, emptySelection(), typeof quantity === 'number' ? quantity : 0);
-    return line ? [line] : [];
-  });
+  return Object.entries(saved).reduce<CartLine[]>((cart, [id, quantity]) => {
+    const line = makeLine(id, emptySelection(), typeof quantity === 'number' ? quantity : 0);
+    return line ? addLine(cart, line) : cart;
+  }, []);
 }
 
 export function priceCart(cart: CartLine[]): PricedLine[] {
   return cart.flatMap(line => {
-    const item = menu.find(product => product.id === line.productId);
+    const item = resolveMenuItem(line.productId);
     if (!item) return [];
     const price = unitPrice(item, line.selection);
     return [{ ...line, item, unitPrice: price, total: price * line.quantity, options: selectedOptions(item, line.selection) }];

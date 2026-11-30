@@ -1,8 +1,9 @@
 import type { MenuItem } from './menu';
+import { iceCreamFlavors } from './crepes-menu';
 
 // Početna ponuda i cene u RSD. Konačne dodatke/pića potvrditi sa restoranom.
 // Svi dodaci i izabrano piće obračunavaju se po jednoj porciji jela.
-export type MealOption = { id: string; name: string; price: number; ingredient?: string };
+export type MealOption = { id: string; name: string; price: number; ingredient?: string; none?: boolean };
 export type OptionGroup = {
   id: string;
   title: string;
@@ -38,7 +39,7 @@ const spices: OptionGroup = {
 const drinks: OptionGroup = {
   id: 'drinks', title: 'Nešto za osveženje?', hint: 'Jedno piće po porciji. Možeš i bez pića.', max: 1, single: true,
   options: [
-    { id: 'drink-none', name: 'Bez pića', price: 0 },
+    { id: 'drink-none', name: 'Bez pića', price: 0, none: true },
     { id: 'coca-cola', name: 'Coca-Cola · 0,33 l', price: 180 },
     { id: 'cola-zero', name: 'Coca-Cola Zero · 0,33 l', price: 180 },
     { id: 'fanta', name: 'Fanta · 0,33 l', price: 180 },
@@ -47,10 +48,36 @@ const drinks: OptionGroup = {
   ],
 };
 
-export function canCustomize(item: MenuItem) { return !item.isBundle && (item.category === 'giros' || item.category === 'burgeri'); }
+const sweetGroups: OptionGroup[] = [
+  { id: 'sweet-fruit', title: 'Dodaj voće', hint: 'Dodatna porcija voća uz tvoj izbor.', max: 4, options: [
+    { id: 'fruit-malina', name: 'Malina', price: 120 },
+    { id: 'fruit-jagoda', name: 'Jagoda', price: 120 },
+    { id: 'fruit-borovnica', name: 'Borovnica', price: 120 },
+    { id: 'fruit-breskva', name: 'Breskva', price: 120 },
+  ] },
+  { id: 'sweet-cream', title: 'Još krema i čokoladica', hint: 'Svaki izabrani dodatak obračunava se po porciji.', max: 6, options: [
+    { id: 'cream-nutella', name: 'Još Nutelle', price: 150 },
+    { id: 'cream-kinder', name: 'Još Kindera', price: 160 },
+    { id: 'cream-oreo', name: 'Još Orea', price: 180 },
+    { id: 'cream-pistac', name: 'Još pistaća', price: 220 },
+    { id: 'cream-malina', name: 'Još maline', price: 120 },
+    { id: 'extra-cokoladice', name: 'Još čokoladica', price: 180 },
+  ] },
+  { id: 'sweet-ice', title: 'Kugla sladoleda', hint: 'Izaberi ukus jedne dodatne kugle. Možeš i bez sladoleda.', max: 1, single: true, options: [
+    { id: 'ice-none', name: 'Bez sladoleda', price: 0, none: true },
+    ...iceCreamFlavors.map(([id, name, price]) => ({ id: 'ice-'+id, name, price })),
+  ] },
+];
+
+export function canCustomize(item: MenuItem) { return !item.isBundle && (Boolean(item.sweetExtras) || item.category === 'giros' || item.category === 'burgeri'); }
 
 export function optionGroups(item: MenuItem): OptionGroup[] {
   if (!canCustomize(item)) return [];
+  if (item.sweetExtras) return [
+    ...(item.flavors ? [{ id: 'sweet-flavor', title: 'Izaberi ukus', hint: 'Jedan ukus ili mix za ceo box.', max: 1, single: true,
+      options: item.flavors.map((name, index) => ({ id: 'flavor-'+index, name, price: 0 })) }] : []),
+    ...sweetGroups,
+  ];
   return [toppings, spices, {
     id: 'extras', title: 'Dodaj još malo uživanja', hint: 'Dodatna porcija, za još bogatiji ukus.', max: 3,
     options: [
@@ -62,7 +89,7 @@ export function optionGroups(item: MenuItem): OptionGroup[] {
 }
 
 export function removableIngredients(item: MenuItem) {
-  if (!canCustomize(item)) return [];
+  if (!canCustomize(item) || item.venues?.includes('crepes')) return [];
   return item.ingredients.filter(ingredient => /salata|paradajz|luk|sos|sir|krastav|pomfrit|kukuruz/i.test(ingredient));
 }
 
@@ -76,10 +103,11 @@ export function withoutIngredient(ingredient: string) {
 }
 
 export function normalizeSelection(item: MenuItem, input: unknown): MealSelection {
-  if (!canCustomize(item) || !input || typeof input !== 'object') return emptySelection();
-  const raw = input as Partial<MealSelection>;
+  if (!canCustomize(item)) return emptySelection();
+  const raw = (input && typeof input === 'object' ? input : {}) as Partial<MealSelection>;
   const requested = new Set(Array.isArray(raw.optionIds) ? raw.optionIds.filter(id => typeof id === 'string') : []);
-  const selected = optionGroups(item).flatMap(group => group.options.filter(option => option.id !== 'drink-none' && requested.has(option.id)).slice(0, group.max));
+  if (item.flavors && !item.flavors.some((_, index) => requested.has('flavor-'+index))) requested.add('flavor-0');
+  const selected = optionGroups(item).flatMap(group => group.options.filter(option => !option.none && requested.has(option.id)).slice(0, group.max));
   const addedIngredients = new Set(selected.map(option => option.ingredient));
   const omitted = Array.isArray(raw.omitted) ? raw.omitted : [];
   return {
@@ -90,7 +118,7 @@ export function normalizeSelection(item: MenuItem, input: unknown): MealSelectio
 }
 
 export function selectedOptions(item: MenuItem, selection: MealSelection) {
-  return optionGroups(item).flatMap(group => group.options.filter(option => selection.optionIds.includes(option.id) && option.id !== 'drink-none'));
+  return optionGroups(item).flatMap(group => group.options.filter(option => selection.optionIds.includes(option.id) && !option.none));
 }
 
 export function unitPrice(item: MenuItem, selection: MealSelection) {

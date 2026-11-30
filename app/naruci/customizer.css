@@ -131,3 +131,22 @@ body:has(.meal-dialog[open]) { overflow: hidden; }
   .meal-save-arrow { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .meal-dialog[open] { animation: none; } .meal-dialog * { transition: none; } }
+
+/* Isti prozor za dodatke, u bojama Slatkog sveta. */
+.meal-dialog-crepes { border-color: #f2adc270; background: #281d28; }
+.meal-dialog-crepes .meal-options { scrollbar-color: #a27694 #281d28; }
+.meal-dialog-crepes .meal-kicker, .meal-dialog-crepes .meal-base-price, .meal-dialog-crepes .meal-step,
+.meal-dialog-crepes .meal-choice-price, .meal-dialog-crepes .meal-group-hint > span,
+.meal-dialog-crepes .meal-unit-price output, .meal-dialog-crepes .meal-options-heading h3 span { color: #f2adc2; }
+.meal-dialog-crepes .meal-choice input { accent-color: #f2adc2; }
+.meal-dialog-crepes .meal-choice.is-picked { background: #f2adc218; border-color: #f2adc290; }
+.meal-dialog-crepes .meal-choice:hover { border-color: #f2adc270; background: #f2adc210; }
+.meal-dialog-crepes .meal-save { background: #f2adc2; border-color: #f2adc2; color: #3d2537; }
+.meal-dialog-crepes .meal-save:hover { background: #f7cad8; }
+.meal-dialog-crepes .meal-footer { background: #241824; border-color: #f2adc240; }
+.meal-dialog-crepes .meal-quantity { border-color: #f2adc245; }
+.meal-dialog-crepes .meal-quantity button { background: #f2adc220; color: #f2adc2; }
+.meal-dialog-crepes .meal-quantity button:hover { background: #f2adc240; }
+.meal-dialog-crepes .meal-close { background: #281d28ed; }
+.meal-dialog-crepes :focus-visible { outline-color: #f2adc2; }
+.meal-choice-name { min-width: 0; overflow-wrap: anywhere; }

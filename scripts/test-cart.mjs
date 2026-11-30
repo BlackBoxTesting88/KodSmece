@@ -8,14 +8,14 @@ import ts from 'typescript';
 
 // Exercise the cart's actual pure modules without adding a browser/test dependency.
 const compiled = mkdtempSync(join(tmpdir(), 'smece-cart-test-'));
-for (const name of ['menu', 'modifiers', 'cart-model', 'fulfillment']) {
+for (const name of ['crepes-menu', 'menu', 'modifiers', 'cart-model', 'fulfillment']) {
   const source = readFileSync(new URL(`../app/naruci/${name}.ts`, import.meta.url), 'utf8');
   const result = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } });
   writeFileSync(join(compiled, `${name}.js`), result.outputText);
 }
 const require = createRequire(import.meta.url);
-const { menu, promoCombo } = require(join(compiled, 'menu.js'));
-const { emptySelection, normalizeSelection, optionGroups, canCustomize } = require(join(compiled, 'modifiers.js'));
+const { menu, promoCombo, resolveMenuItem } = require(join(compiled, 'menu.js'));
+const { emptySelection, normalizeSelection, optionGroups, canCustomize, unitPrice } = require(join(compiled, 'modifiers.js'));
 const { makeLine, addLine, changeLine, replaceLine, restoreCart, migrateCart, priceCart, maxQuantity } = require(join(compiled, 'cart-model.js'));
 const { getCartVenues } = require(join(compiled, 'fulfillment.js'));
 process.on('exit', () => rmSync(compiled, { recursive: true, force: true }));
@@ -97,10 +97,10 @@ test('legacy basket migrates without losing meals, while invalid entries are dro
   assert.ok(migrated.every(line => line.selection.optionIds.length === 0));
 });
 
-test('quantity cap and pancake quick-add behavior stay consistent', () => {
-  const item = menu.find(item => item.id === 'palacinka-klasik');
+test('quantity cap and sweet extra sanitization stay consistent', () => {
+  const item = menu.find(item => item.id === 'slatka-nutela');
   const line = makeLine(item.id, selection(['kajmak', 'cola-zero'], ['Sir'], 'x'), 999);
-  assert.deepEqual(line.selection, emptySelection());
+  assert.deepEqual(line.selection, selection([], [], 'x'));
   assert.equal(line.quantity, maxQuantity);
   assert.equal(addLine([line], line)[0].quantity, maxQuantity);
   assert.equal(changeLine([line], line.key, 1)[0].quantity, maxQuantity);
@@ -157,4 +157,62 @@ test('restored baskets recalculate venue restrictions from the catalog', () => {
   const restored = restoreCart({ version: 2, lines: [{ ...makeLine(promoCombo.id), venues: ['savory'] }] });
   assert.deepEqual(getCartVenues(restored), ['savory', 'crepes']);
   assert.deepEqual(getCartVenues([{ ...makeLine('giros-pita'), quantity: 0 }, makeLine('palacinka-cokolada')]), ['crepes']);
+});
+
+
+test('confirmed creperie catalog has unique IDs and contains no drink items', () => {
+  const crepes = menu.filter(item => item.menuGroup);
+  assert.equal(crepes.length, 106);
+  assert.equal(new Set(menu.map(item => item.id)).size, menu.length);
+  for (const item of crepes) {
+    assert.ok(Number.isInteger(item.price) && item.price > 0, item.id);
+    assert.deepEqual(item.venues, ['crepes']);
+    assert.ok(['slatko','slano','dorucak'].includes(item.course));
+    assert.ok(!/smoothie|šejk|limunada|ledeni čaj|ceđeni sok/i.test(item.name));
+  }
+  assert.equal(resolveMenuItem('slatka-nutela').price, 390);
+  assert.equal(resolveMenuItem('slatka-dubai-malina').price, 850);
+  assert.equal(resolveMenuItem('upgrade-bajadera').price, 800);
+  assert.equal(resolveMenuItem('dorucak-proteinski-8').price, 700);
+});
+
+test('sweet extras use supplied prices, are per portion, and survive restoration and edits', () => {
+  const sweet = makeLine('slatka-nutela', selection(['cream-nutella', 'cream-pistac', 'fruit-malina']), 2);
+  assert.equal(priceCart([sweet])[0].unitPrice, 880);
+  assert.equal(total([sweet]), 1760);
+  const restored = restoreCart({version:2, lines:[{...sweet,total:1}]});
+  assert.equal(total(restored), 1760);
+  assert.deepEqual(restored[0].selection.optionIds, ['cream-nutella','cream-pistac','fruit-malina']);
+  const edited = replaceLine(restored, restored[0].key, selection(['cream-kinder']), 3);
+  assert.equal(total(edited), (390+160)*3);
+  assert.equal(addLine([sweet],makeLine('slatka-nutela')).length, 2);
+});
+
+test('sweet choices reject savory extras and drinks, and only one ice cream flavor is billed', () => {
+  const item = resolveMenuItem('slatka-nutela');
+  const normalized = normalizeSelection(item, selection(['coca-cola','kajmak','tartar','ice-vanila','ice-linolada'],['Sir']));
+  assert.deepEqual(normalized.optionIds,['ice-vanila']);
+  assert.deepEqual(normalized.omitted,[]);
+  assert.equal(unitPrice(item,normalized),510);
+  assert.equal(unitPrice(item,selection(['ice-linolada'])),530);
+  assert.equal(unitPrice(item,selection(['ice-none'])),390);
+  assert.ok(!optionGroups(item).some(group=>group.id==='drinks'));
+});
+
+test('Baba Jokine defaults to a mix and preserves the chosen box flavor separately', () => {
+  const plain=makeLine('baba-jokine');
+  assert.deepEqual(plain.selection.optionIds,['flavor-0']);
+  const other=makeLine('baba-jokine',selection(['flavor-3','cream-oreo']));
+  assert.equal(priceCart([other])[0].unitPrice,570);
+  assert.equal(addLine([plain],other).length,2);
+  assert.deepEqual(restoreCart({version:2,lines:[other]}),[other]);
+});
+
+test('all new creperie categories keep the correct pickup venue and legacy pancake IDs migrate', () => {
+  for (const id of ['slana-classic','tortilja-sefova','sendvic-diavola','dorucak-balkanski','bubble-oreo','gelato-nutella-dream']) {
+    assert.deepEqual(getCartVenues([makeLine(id)]),['crepes'],id);
+  }
+  const legacy = restoreCart({version:2,lines:[{productId:'palacinka-cokolada',quantity:2}]});
+  assert.equal(legacy[0].productId,'slatka-nutela');
+  assert.equal(total(legacy),780);
 });

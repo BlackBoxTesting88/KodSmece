@@ -1,6 +1,6 @@
 'use client';
 
-import { assetPath } from '../asset-path';
+import MenuPhoto from '../components/menu-photo';
 
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import type { MenuItem } from './menu';
@@ -23,6 +23,7 @@ export default function MealCustomizer({ item, initialSelection, initialQuantity
   const groups = optionGroups(item);
   const removable = removableIngredients(item);
   const perPortion = unitPrice(item, selection);
+  const sweet = Boolean(item.sweetExtras);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -37,7 +38,7 @@ export default function MealCustomizer({ item, initialSelection, initialQuantity
       const isSelected = previous.optionIds.includes(option.id);
       if (!group.single && !isSelected && previous.optionIds.filter(id => groupIds.includes(id)).length >= group.max) return previous;
       const optionIds = group.single
-        ? [...previous.optionIds.filter(id => !groupIds.includes(id)), ...(option.id === 'drink-none' ? [] : [option.id])]
+        ? [...previous.optionIds.filter(id => !groupIds.includes(id)), ...(option.none ? [] : [option.id])]
         : isSelected ? previous.optionIds.filter(id => id !== option.id) : [...previous.optionIds, option.id];
       return { ...previous, optionIds, omitted: optionIds.includes(option.id) && option.ingredient ? previous.omitted.filter(ingredient => ingredient !== option.ingredient) : previous.omitted };
     });
@@ -57,21 +58,21 @@ export default function MealCustomizer({ item, initialSelection, initialQuantity
     if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) onClose();
   }
 
-  return <dialog className="meal-dialog" ref={dialogRef} aria-labelledby="meal-title" aria-describedby="meal-description" onClick={backdropClick} onCancel={event => { event.preventDefault(); onClose(); }}>
+  return <dialog className={`meal-dialog${sweet ? ' meal-dialog-crepes' : ''}`} ref={dialogRef} aria-labelledby="meal-title" aria-describedby="meal-description" onClick={backdropClick} onCancel={event => { event.preventDefault(); onClose(); }}>
     <button className="meal-close" type="button" aria-label="Zatvori izbor dodataka" autoFocus onClick={onClose}>×</button>
     <div className="meal-main">
       <div className="meal-intro">
-        <img className="meal-hero-photo" src={assetPath(`/assets/${item.photo}`)} alt={item.name} width="585" height="780" />
+        <MenuPhoto item={item} className="meal-hero-photo" loading="eager" />
         <div className="meal-intro-copy">
-          <span className="meal-kicker">KOD ŠMECE / {item.category === 'giros' ? 'THE KING OF GYROS' : 'BURGERI'}</span>
+          <span className="meal-kicker">KOD ŠMECE / {sweet ? 'CRÊPES & COFFEE' : item.category === 'giros' ? 'THE KING OF GYROS' : 'BURGERI'}</span>
           <h2 id="meal-title">{item.name}</h2>
           <p id="meal-description">{item.description}</p>
           <p className="meal-base-price">{money(item.price)} <small>osnovna cena</small></p>
-          <p className="meal-base-ingredients"><span>OSNOVNI SASTAV</span>{item.ingredients.join(' · ')}</p>
+          {item.ingredients.length > 0 && <p className="meal-base-ingredients"><span>OSNOVNI SASTAV</span>{item.ingredients.join(' · ')}</p>}
         </div>
       </div>
       <div className="meal-options">
-        <header className="meal-options-heading"><span>TVOJ UKUS. TVOJ IZBOR.</span><h3>Složi po svom<span>.</span></h3><p>Prilozi, začini i nešto za osveženje.</p></header>
+        <header className="meal-options-heading"><span>TVOJ UKUS. TVOJ IZBOR.</span><h3>Složi po svom<span>.</span></h3><p>{sweet ? 'Voće, kremovi i kugla sladoleda po želji.' : 'Prilozi, začini i nešto za osveženje.'}</p></header>
         {groups.map((group, index) => {
           const picked = group.options.filter(option => selection.optionIds.includes(option.id)).length;
           return <fieldset className={`meal-group meal-group-${group.id}`} key={group.id}>
@@ -79,7 +80,7 @@ export default function MealCustomizer({ item, initialSelection, initialQuantity
             <div className="meal-group-hint"><p>{group.hint}</p>{!group.single && <span aria-live="polite">{picked}/{group.max}</span>}</div>
             <div className="meal-choices">
               {group.options.map(option => {
-                const checked = selection.optionIds.includes(option.id) || (option.id === 'drink-none' && picked === 0);
+                const checked = selection.optionIds.includes(option.id) || (option.none && picked === 0) || false;
                 const disabled = !group.single && !checked && picked >= group.max;
                 return <label className={`meal-choice${checked ? ' is-picked' : ''}${disabled ? ' is-unavailable' : ''}`} key={option.id}>
                   <input type={group.single ? 'radio' : 'checkbox'} name={`meal-${group.id}`} checked={checked} disabled={disabled} onChange={() => choose(group, option)} />
@@ -97,7 +98,7 @@ export default function MealCustomizer({ item, initialSelection, initialQuantity
             <input type="checkbox" checked={selection.omitted.includes(ingredient)} onChange={() => omit(ingredient)} /><span>{withoutIngredient(ingredient)}</span>
           </label>)}</div>
         </fieldset>}
-        <label className="meal-note">Još neka želja?<span>Napomena za ovo jelo · opciono</span><textarea rows={3} maxLength={200} value={selection.note} onChange={event => setSelection(previous => ({ ...previous, note: event.target.value }))} placeholder="Npr. sos odvojeno…" /></label>
+        <label className="meal-note">Još neka želja?<span>Napomena za ovo jelo · opciono</span><textarea rows={3} maxLength={200} value={selection.note} onChange={event => setSelection(previous => ({ ...previous, note: event.target.value }))} placeholder={sweet ? 'Npr. dodatni krem odvojeno…' : 'Npr. sos odvojeno…'} /></label>
       </div>
     </div>
     <footer className="meal-footer">
@@ -106,7 +107,7 @@ export default function MealCustomizer({ item, initialSelection, initialQuantity
         <output aria-live="polite">{quantity}</output>
         <button type="button" aria-label="Više porcija" disabled={quantity >= maxQuantity} onClick={() => setQuantity(value => Math.min(maxQuantity, value + 1))}>+</button>
       </div>
-      <div className="meal-unit-price"><span>Po porciji</span><output aria-live="polite">{money(perPortion)}</output><small>Dodaci i piće su po porciji.</small></div>
+      <div className="meal-unit-price"><span>Po porciji</span><output aria-live="polite">{money(perPortion)}</output><small>{sweet ? 'Dodaci su po porciji.' : 'Dodaci i piće su po porciji.'}</small></div>
       <button className="meal-save" type="button" onClick={() => onSave(normalizeSelection(item, selection), quantity)}><span>{editing ? 'Sačuvaj izmene' : 'Dodaj u korpu'}</span><strong>{money(perPortion * quantity)}</strong><span className="meal-save-arrow" aria-hidden="true">↗</span></button>
     </footer>
   </dialog>;

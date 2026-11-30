@@ -126,7 +126,7 @@
 }
 .productDetails { display: flex; flex-direction: column; align-self: stretch; min-width: 0; padding-block: 5px; }
 .productTitle { display: flex; align-items: flex-start; justify-content: space-between; gap: 15px; }
-.productTitle h3 {
+.productTitle h4 {
   font: 700 clamp(26px, 2.1vw, 33px)/1.1 'Oleo Script', cursive;
   letter-spacing: -.025em;
   overflow-wrap: anywhere;
@@ -326,7 +326,7 @@
 @media (max-width: 1100px) {
   .products { grid-template-columns: 1fr; gap: 18px; }
   .product { grid-template-columns: 144px minmax(0, 1fr); gap: 26px; }
-  .productTitle h3 { font-size: 32px; }
+  .productTitle h4 { font-size: 32px; }
 }
 @media (max-width: 700px) {
   .menu { padding: 70px 18px 70px; }
@@ -339,7 +339,7 @@
   .productPhoto { border-radius: 16px; aspect-ratio: .88; }
   .productDetails { padding-block: 2px; }
   .productTitle { display: block; }
-  .productTitle h3 { font-size: 25px; line-height: 1.12; }
+  .productTitle h4 { font-size: 25px; line-height: 1.12; }
   .productTitle > strong { display: block; margin-top: 7px; padding-top: 0; font-size: 15px; }
   .ingredients { margin-top: 9px; font-size: 12px; line-height: 1.6; }
   .productActions { padding-top: 13px; gap: 8px; }
@@ -351,7 +351,7 @@
   .menu { padding-inline: 13px; }
   .menuFilters button { padding-inline: 14px; }
   .product { grid-template-columns: 80px minmax(0, 1fr); padding: 12px; gap: 13px; border-radius: 21px; }
-  .productTitle h3 { font-size: 23px; }
+  .productTitle h4 { font-size: 23px; }
   .ingredients { font-size: 11.5px; }
   .productActions { gap: 6px; }
   .add { gap: 6px; }
@@ -359,4 +359,20 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .product { animation: none; }
+}
+
+/* Potvrđeni jelovnik u postojećem prikazu liste. */
+.menuGroup { margin-top: 42px; }
+.groupHeading { margin-bottom: 20px; padding-bottom: 14px; border-bottom: 1px solid #694c6324; }
+.groupHeading h3 { font: 800 clamp(24px, 3vw, 35px)/1.15 var(--display); letter-spacing: -.025em; }
+.groupHeading p { margin-top: 7px; font: 500 12px/1.5 var(--body); color: #705a6a; }
+.photoButton { display: block; padding: 0; border: 0; cursor: pointer; color: inherit; }
+.nameButton { display: block; width: 100%; border: 0; padding: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.photoButton:disabled, .nameButton:disabled { cursor: wait; }
+.nameButton:hover { color: #96546d; }
+.fasting { align-self: flex-start; margin-top: 9px; padding: 3px 9px; border-radius: 100px; background: #e7efdf; color: #3b5838; font: 600 10px/1.5 var(--body); }
+
+@media (max-width: 600px) {
+  .menuFilters { gap: 3px; padding: 4px; }
+  .menuFilters button { padding-inline: 14px; font-size: 12px; }
 }

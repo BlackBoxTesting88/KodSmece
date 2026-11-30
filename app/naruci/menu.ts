@@ -1,10 +1,17 @@
-// Probni artikli, sastavi i cene u RSD. Zameniti potvrđenim jelovnikom i receptima pre aktivacije porudžbina.
-export type Category = 'burgeri' | 'giros' | 'palacinke';
+import { crepesMenu } from './crepes-menu';
+
+// Slatki svet: dostavljeni jelovnik. Postojeća slana ponuda ostaje odvojena.
+export type Category = 'burgeri' | 'giros' | 'palacinke' | 'obroci' | 'dorucak' | 'deserti';
 export type Venue = 'savory' | 'crepes';
 
 export type MenuItem = {
   id: string;
   category: Category;
+  course?: 'slatko' | 'slano' | 'dorucak';
+  menuGroup?: string;
+  sweetExtras?: boolean;
+  flavors?: string[];
+  fasting?: boolean;
   pancakeType?: 'slatke' | 'slane';
   isBundle?: boolean;
   venues?: Venue[];
@@ -43,14 +50,18 @@ export const menu: MenuItem[] = [
   { id: 'giros-poneti', category: 'giros', name: 'Giros za poneti', price: 620, photo: '25.webp', description: "Giros u piti, upakovan za poneti.", ingredients: ["Pita", "Giros meso", "Pomfrit", "Paradajz", "Crveni luk", "Sos"] },
   { id: 'giros-specijal', category: 'giros', name: 'Giros specijal', price: 790, photo: '35.webp', description: "Giros sa prilozima i dodatnim prelivom.", ingredients: ["Pita", "Giros meso", "Pomfrit", "Paradajz", "Zelena salata", "Crveni luk", "Sos"] },
 
-  { id: 'palacinka-cokolada', category: 'palacinke', name: 'Čokoladna palačinka', price: 460, photo: '07.webp', description: "Slatka palačinka sa čokoladnim prelivom.", ingredients: ["Palačinka", "Čokoladni krem", "Mleveni keks", "Voćni preliv"] },
-  { id: 'palacinka-keks', category: 'palacinke', name: 'Palačinka sa keksom', price: 520, photo: '10.webp', description: "Čokoladni i beli preliv sa mrvicama keksa.", ingredients: ["Palačinka", "Čokoladni krem", "Beli krem", "Mleveni keks", "Čokoladni keks"] },
-  { id: 'palacinka-rolovana', category: 'palacinke', name: 'Rolovana palačinka', price: 590, photo: '02.webp', description: "Rolovana palačinka sa kremom i keksom.", ingredients: ["Palačinka", "Čokoladni krem", "Beli krem", "Mleveni keks", "Čokoladni preliv"] },
-  { id: 'palacinka-poneti', category: 'palacinke', name: 'Palačinka za poneti', price: 490, photo: '03.webp', description: "Rolovana slatka palačinka u kutiji.", ingredients: ["Palačinka", "Čokoladni krem", "Beli krem", "Mleveni keks", "Čokoladna dekoracija"] },
-  { id: 'palacinka-dva-preliva', category: 'palacinke', name: 'Palačinka sa dva preliva', price: 550, photo: '16.webp', description: "Dva kremasta preliva i mrvljeni keks.", ingredients: ["Palačinka", "Čokoladni krem", "Beli krem", "Mleveni keks"] },
-  { id: 'palacinka-klasik', category: 'palacinke', name: 'Klasična palačinka', price: 390, photo: '30.webp', description: "Jednostavna slatka palačinka sa kremom.", ingredients: ["Palačinka", "Čokoladni krem", "Mleveni keks"] },
-  { id: 'palacinka-povrce', category: 'palacinke', pancakeType: 'slane', name: 'Palačinka sa povrćem', price: 620, photo: '06.webp', description: "Slana palačinka sa povrćem i prelivom.", ingredients: ["Palačinka", "Zelena salata", "Kukuruz", "Paprika", "Beli sos"] },
-  { id: 'palacinka-slana', category: 'palacinke', pancakeType: 'slane', name: 'Slana palačinka', price: 590, photo: '11.webp', description: "Slana palačinka sa kremastim punjenjem.", ingredients: ["Palačinka", "Sir", "Pavlaka", "Začini", "Preliv"] },
-  { id: 'palacinke-porcija', category: 'palacinke', name: 'Rolovane palačinke — porcija', price: 690, photo: '13.webp', description: "Porcija rolanih palačinki za deljenje.", ingredients: ["Palačinke", "Krem punjenje"] },
+  ...crepesMenu,
   promoCombo,
 ];
+
+// Sačuvane korpe iz probnog menija prepoznaju se i posle promene kataloga.
+const legacyProductIds: Record<string, string> = {
+  'palacinka-cokolada': 'slatka-nutela', 'palacinka-keks': 'slatka-oreo',
+  'palacinka-rolovana': 'sushi-nutela-banana', 'palacinka-poneti': 'slatka-nutela',
+  'palacinka-dva-preliva': 'slatka-kinder', 'palacinka-klasik': 'slatka-nutela',
+  'palacinka-povrce': 'slana-sushi-grcka', 'palacinka-slana': 'slana-classic',
+  'palacinke-porcija': 'baba-jokine',
+};
+export function resolveMenuItem(id: string) {
+  return menu.find(item => item.id === (legacyProductIds[id] || id));
+}
