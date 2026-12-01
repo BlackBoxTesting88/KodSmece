@@ -81,6 +81,10 @@ test('invalid saved options and quantities are rejected and all selection limits
   const lines = restoreCart({ version: 2, lines: [
     { productId: 'giros-pita', quantity: 2, selection: raw },
     { productId: 'unknown', quantity: 3 },
+    { productId: 'sushi-nutela-banana', quantity: 1 },
+    { productId: 'slana-sushi-grcka', quantity: 1 },
+    { productId: 'palacinka-rolovana', quantity: 1 },
+    { productId: 'palacinka-povrce', quantity: 1 },
     { productId: 'burger-klasik', quantity: -1 },
     { productId: 'burger-klasik', quantity: 1.5 },
     { productId: 'burger-klasik', quantity: '2' },
@@ -124,7 +128,7 @@ test('promo combo keeps its advertised price through additions, quantities and s
 
 test('giros and burgers share one pickup venue, while all pancakes use the creperie', () => {
   assert.deepEqual(getCartVenues([makeLine('giros-pita'), makeLine('burger-klasik')]), ['savory']);
-  assert.deepEqual(getCartVenues([makeLine('palacinka-cokolada'), makeLine('palacinka-slana'), makeLine('palacinka-povrce')]), ['crepes']);
+  assert.deepEqual(getCartVenues([makeLine('palacinka-cokolada'), makeLine('palacinka-slana'), makeLine('slana-proteinska')]), ['crepes']);
   assert.deepEqual(getCartVenues([]), []);
 });
 
@@ -162,7 +166,7 @@ test('restored baskets recalculate venue restrictions from the catalog', () => {
 
 test('confirmed creperie catalog has unique IDs and contains no drink items', () => {
   const crepes = menu.filter(item => item.menuGroup);
-  assert.equal(crepes.length, 106);
+  assert.equal(crepes.length, 95);
   assert.equal(new Set(menu.map(item => item.id)).size, menu.length);
   for (const item of crepes) {
     assert.ok(Number.isInteger(item.price) && item.price > 0, item.id);

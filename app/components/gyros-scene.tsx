@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import { assetPath } from '../asset-path';
 import { gyrosMotion } from './gyros-motion';
 
@@ -88,7 +87,7 @@ export default function GyrosScene() {
       <div className="gyros-controls">
         <span className="gyros-index">01 <i aria-hidden="true"><b /></i> 06</span>
         <button type="button" className="gyros-toggle" aria-pressed="false">Istraži slojeve <span aria-hidden="true">↓</span></button>
-        <Link className="gyros-order" href="/naruci/#giros">Naruči giros <span aria-hidden="true">↗</span></Link>
+        <a className="gyros-order" href="#giros">Naruči giros <span aria-hidden="true">↗</span></a>
       </div>
     </div>
   </section>;

@@ -20,7 +20,16 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,800;0,900;1,900&family=Oleo+Script:wght@700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
       </head>
-      <body id="vrh"><CartProvider>{children}<CookieConsent /></CartProvider></body>
+      <body id="vrh">
+        <svg className="brand-logo-filters" aria-hidden="true" focusable="false" width="0" height="0">
+          <defs>
+            <filter id="sweet-logo-no-black" colorInterpolationFilters="sRGB">
+              <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  4 4 4 0 -0.2" />
+            </filter>
+          </defs>
+        </svg>
+        <CartProvider>{children}<CookieConsent /></CartProvider>
+      </body>
     </html>
   );
 }

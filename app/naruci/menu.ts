@@ -57,9 +57,9 @@ export const menu: MenuItem[] = [
 // Sačuvane korpe iz probnog menija prepoznaju se i posle promene kataloga.
 const legacyProductIds: Record<string, string> = {
   'palacinka-cokolada': 'slatka-nutela', 'palacinka-keks': 'slatka-oreo',
-  'palacinka-rolovana': 'sushi-nutela-banana', 'palacinka-poneti': 'slatka-nutela',
+  'palacinka-poneti': 'slatka-nutela',
   'palacinka-dva-preliva': 'slatka-kinder', 'palacinka-klasik': 'slatka-nutela',
-  'palacinka-povrce': 'slana-sushi-grcka', 'palacinka-slana': 'slana-classic',
+  'palacinka-slana': 'slana-classic',
   'palacinke-porcija': 'baba-jokine',
 };
 export function resolveMenuItem(id: string) {

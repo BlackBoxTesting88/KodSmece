@@ -64,14 +64,6 @@ group('slatke-japanske', 'Japanske palačinke', 'slatko', 'palacinke', [
   ['japanska-smecin-mix', 'Šmecin mix', 600, 'Rafaelo krem|Malina džem|Plazma'],
 ], true);
 
-group('slatke-sushi', 'Sushi slatke palačinke', 'slatko', 'palacinke', [
-  ['sushi-nutela-banana', 'Nutela – banana sushi palačinka', 460, 'Nutela|Banana|Plazma|Toping'],
-  ['sushi-dubai-malina', 'Dubai malina sushi palačinka', 850, 'Kadaif|Pistać krem|Malina nadev|Mrvice pistaća'],
-  ['sushi-domaca', 'Domaća sushi palačinka', 390, 'Džem od šljive/kajsije|Orasi', { fasting: true }],
-  ['sushi-kids', 'Kids sushi palačinka', 450, 'Nutela|Krem bananice|Plazma|Šlag|Čokoladni preliv'],
-  ['sushi-smecin-mix', 'Šmecin mix sushi palačinka', 590, 'Rafaelo krem|Malina džem|Plazma'],
-  ['sushi-kinder', 'Kinder sushi palačinka', 550, 'Kinder krem|Plazma|Kinder čokoladica'],
-], true);
 
 group('slatke-puffy', 'Puffy mini palačinkice', 'slatko', 'palacinke', [
   ['puffy-oreo', 'Oreo puffy palačinke', 390, 'Oreo krem|Beli krem|Oreo keks|Oreo mrvice|Plazma'],
@@ -140,13 +132,6 @@ group('slane-classic', 'Classic slane palačinke', 'slano', 'palacinke', [
   ['slana-srpska-jaja', 'Srpska slana sa jajima', 640, 'Pršuta|Zdenka sir|Slanina|Omlet od 2 jaja|Kajmak|Iceberg'],
   ['slana-cezar', 'Cezar palačinka', 680, 'Dimljena piletina|Pančeta|Parmezan|Iceberg salata|Cezar dresing'],
   ['slana-proteinska', 'Proteinska palačinka', 680, 'Ovsena palačinka|Dimljena piletina|Iceberg salata|Proteinski sir'],
-]);
-group('slane-sushi', 'Sushi slane palačinke', 'slano', 'palacinke', [
-  ['slana-sushi-planinska', 'Sushi planinska slana palačinka', 590, 'Pršuta|Duvan čvarci|Kajmak|Kuvano jaje|Dresing'],
-  ['slana-sushi-prosciutto', 'Prosciutto – Mozzarella', 590, 'Pršuta|Mozzarella|Rukola|Dresing'],
-  ['slana-sushi-grcka', 'Sushi grčka slana palačinka', 490, 'Šunka|Kačkavalj|Feta sir|Zeleni mix|Čeri|Masline|Dresing'],
-  ['slana-sushi-kulen', 'Kulen salsa', 490, 'Kulen|Kačkavalj|Meksička salsa|Kečap|Čeri'],
-  ['slana-sushi-piletina', 'Pileći file – Zdenka', 570, 'Pileći file salama|Zdenka|Iceberg|Majonez dresing|Čeri'],
 ]);
 group('tortilje', 'Tortilje', 'slano', 'obroci', [
   ['tortilja-sefova', 'Šefova tortilja', 420, 'Tortilja|Jaja|Kačkavalj|Paradajz|Rukola|Pavlaka|Šunka'],

@@ -11,6 +11,7 @@ import SocialIcons from './components/social-icons';
 import StickerPeel from './components/sticker-peel';
 import WorldActions from './components/world-actions';
 import ComboPromo from './components/combo-promo';
+import SavoryMenu from './components/savory-menu';
 import { LegalFooterLink } from './legal/legal-links';
 
 export default function Home() {
@@ -39,17 +40,8 @@ export default function Home() {
   </header>
   <main>
     <GyrosScene />
-    <section className="street-poster" id="svrati" aria-labelledby="street-poster-title">
-      <p className="eyebrow">KARAĐORĐEVA 145 / VALJEVO</p>
-      <h2 id="street-poster-title">Svrati <em>gladan.</em></h2>
-      <div className="poster-photos">
-        <figure><img src={assetPath("/assets/24.webp")}  alt="Giros u Šmecinom papiru" loading="lazy" /></figure>
-        <figure><img src={assetPath("/assets/28.webp")}  alt="Burger sa topljenim sirom" loading="lazy" /></figure>
-        <figure><img src={assetPath("/assets/10.webp")}  alt="Palačinke na plavom tanjiru" loading="lazy" /></figure>
-      </div>
-      <Link href="/naruci/" className="poster-link">Naruči ↗</Link>
-    </section>
-    <section className="kitchen" id="meni" aria-labelledby="menu-title">
+    <SavoryMenu />
+    <section className="kitchen" id="kruna" aria-labelledby="menu-title">
       <div className="kitchen-head">
         <span className="eyebrow">KOD ŠMECE / THE KING OF GYROS</span>
         <h2 id="menu-title">Kruna ima<br /><em>svoj ukus.</em></h2>
@@ -157,7 +149,7 @@ export default function Home() {
       </div>
     </div>
   </footer>
-  <ComboPromo triggerId="svrati" />
+  <ComboPromo triggerId="meni" />
     </>
   );
 }

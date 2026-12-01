@@ -1,0 +1,134 @@
+.menu {
+  padding: 44px 6vw 100px;
+  background:
+    radial-gradient(ellipse 65% 480px at 82% 170px, #fd89221c, transparent 75%),
+    radial-gradient(ellipse 55% 600px at 0 0, #b45e2110, transparent 75%),
+    #100e0c;
+  color: #fff2e5;
+  scroll-margin-top: 24px;
+}
+.inner { max-width: 1340px; margin-inline: auto; }
+.heading {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px clamp(30px, 4vw, 64px);
+  margin-bottom: 22px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid #fd892229;
+}
+.heading::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -40px -3vw -20px;
+  pointer-events: none;
+  background-image: radial-gradient(#d8b89b55 .6px, transparent .8px);
+  background-size: 7px 7px;
+  mask-image: radial-gradient(ellipse at 72% 45%, #000, transparent 70%);
+  opacity: .22;
+}
+.eyebrow { display: flex; align-items: center; gap: 12px; color: #c9a88b; font: 600 10px/1.5 var(--body); letter-spacing: .16em; }
+.eyebrow::before { content: ''; width: 26px; height: 1px; flex-shrink: 0; background: var(--brand-orange); }
+.heading h2 { margin-top: 14px; font: 900 clamp(56px, 6vw, 84px)/.92 var(--display); letter-spacing: -.03em; }
+.heading h2 em { color: var(--brand-orange); font-style: italic; }
+.signature { display: flex; align-items: center; gap: 22px; min-width: 0; }
+.signature p { color: #cabbac; font: 400 12px/1.8 var(--body); text-align: left; }
+.seal { display: block; width: 140px; height: auto; overflow: visible; transform: rotate(8deg); flex-shrink: 0; }
+.sealRing { fill: #fd892204; stroke: #fd89226b; stroke-width: 1; }
+.sealDashes { fill: none; stroke: #fd89223d; stroke-width: 1; stroke-dasharray: 2 8; }
+.sealCrown { fill: none; stroke: var(--brand-orange); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.sealWords { fill: #ead5bf; font: 800 46px/.9 var(--display); letter-spacing: -.025em; }
+.sealWords tspan { fill: var(--brand-orange); }
+.sealTag { fill: #c9a88b; font: 500 7px var(--body); letter-spacing: 1.8px; }
+.shortcuts {
+  position: sticky;
+  top: 16px;
+  z-index: 6;
+  display: flex;
+  gap: 5px;
+  width: fit-content;
+  max-width: 100%;
+  padding: 6px;
+  border: 1px solid #ffffff24;
+  border-radius: 100px;
+  background: #221a15f2;
+  box-shadow: 0 6px 22px #0002;
+  backdrop-filter: blur(18px);
+}
+.shortcuts a { display: inline-flex; align-items: center; justify-content: center; gap: 14px; min-height: 46px; padding: 12px 22px; border-radius: 100px; color: #fff2e5; font: 600 13px/1.2 var(--body); white-space: nowrap; }
+.shortcuts a:hover { background: #fd89221a; text-decoration: none; }
+.group { margin-top: 28px; scroll-margin-top: 105px; }
+.group + .group { margin-top: 70px; }
+.groupHeading { margin-bottom: 20px; padding-bottom: 17px; border-bottom: 1px solid #ffffff26; }
+.groupHeading h3 { font: 800 clamp(30px, 3vw, 40px)/1.15 var(--display); letter-spacing: -.025em; }
+.groupHeading p { margin-top: 7px; color: #bbaa9c; font: 500 12px/1.5 var(--body); }
+.products { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; gap: 22px; }
+.product { display: grid; grid-template-columns: clamp(120px, 11vw, 164px) minmax(0, 1fr); align-items: center; gap: 23px; min-width: 0; padding: 20px; border: 1px solid #ffffff1c; border-radius: 27px; background: #201b16; transition: border-color .2s, box-shadow .2s; }
+.photo { display: block; width: 100%; padding: 0; overflow: hidden; aspect-ratio: 1; border: 0; border-radius: 20px; background: #302219; cursor: pointer; }
+.photo img { width: 100%; height: 100%; object-fit: cover; object-position: center 60%; transition: transform .4s; }
+.details { display: flex; flex-direction: column; align-self: stretch; min-width: 0; padding-block: 5px; }
+.title { display: flex; align-items: flex-start; justify-content: space-between; gap: 15px; }
+.title h4 { margin: 0; font: 800 clamp(28px, 2.3vw, 35px)/1.05 var(--display); letter-spacing: -.02em; overflow-wrap: anywhere; }
+.title h4 button { display: block; width: 100%; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.title h4 button:hover { color: var(--brand-orange); }
+.title > strong { padding-top: 4px; color: #ffb16c; font: 700 15px/1.4 var(--body); white-space: nowrap; }
+.ingredients { margin-top: 13px; color: #cabbac; font: 400 13px/1.65 var(--body); }
+.actions { display: flex; align-items: center; justify-content: flex-end; gap: 12px; margin-top: auto; padding-top: 16px; }
+.quantity { margin-right: auto; padding: 5px 9px; border-radius: 100px; background: #fd89221f; color: #ffc594; font: 600 10px/1.3 var(--body); white-space: nowrap; }
+.add { display: inline-flex; align-items: center; gap: 12px; min-height: 46px; padding: 0; border: 0; border-radius: 100px; background: transparent; color: #fff2e5; font: 600 12px/1.2 var(--body); white-space: nowrap; cursor: pointer; }
+.addIcon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--brand-orange); color: #160c04; font: 400 27px/1 var(--body); transition: transform .2s, background .2s; }
+.add:hover .addIcon { transform: scale(1.07); background: #ffb16c; }
+.add:active .addIcon { transform: scale(.93); }
+.menu button:disabled { opacity: .5; cursor: wait; }
+.menu :focus-visible, .basket:focus-visible { outline: 2px solid var(--brand-orange); outline-offset: 4px; }
+.basket { position: fixed; z-index: 20; bottom: 26px; right: 28px; max-width: calc(100vw - 36px); display: flex; align-items: center; justify-content: space-between; gap: 44px; min-height: 72px; padding: 18px 26px; border: 1px solid #ffb16c; border-radius: 100px; background: var(--brand-orange); color: #160c04; box-shadow: 0 10px 35px #0005; font: 600 16px/1.4 var(--body); }
+.basket > span { display: flex; align-items: center; gap: 12px; }
+.basket b { display: grid; place-items: center; min-width: 32px; height: 32px; padding-inline: 6px; border-radius: 50%; background: #160c04; color: #fff2e5; }
+.basket strong { white-space: nowrap; }
+.basket strong span { margin-left: 13px; }
+@media (hover: hover) { .product:hover { border-color: #fd892255; box-shadow: 0 12px 35px #0002; } .product:hover .photo img { transform: scale(1.035); } }
+@media (max-width: 1100px) {
+  .products { grid-template-columns: 1fr; gap: 18px; }
+  .product { grid-template-columns: 144px minmax(0, 1fr); gap: 26px; }
+  .title h4 { font-size: 33px; }
+}
+@media (max-width: 700px) {
+  .menu { padding: 34px 18px 70px; }
+  .heading { display: block; margin-bottom: 18px; padding-bottom: 18px; }
+  .heading h2 { font-size: clamp(56px, 15vw, 80px); margin-top: 12px; }
+  .signature { flex-direction: row-reverse; justify-content: space-between; gap: 18px; width: 100%; margin-top: 14px; }
+  .signature p { font-size: 12px; line-height: 1.7; text-align: left; }
+  .seal { width: 80px; }
+  .eyebrow { font-size: 8px; }
+  .shortcuts { top: 10px; gap: 3px; padding: 5px; }
+  .shortcuts a { min-height: 44px; padding: 12px 17px; gap: 9px; font-size: 12px; }
+  .group { scroll-margin-top: 90px; }
+  .group + .group { margin-top: 48px; }
+  .products { gap: 15px; }
+  .product { grid-template-columns: 100px minmax(0, 1fr); gap: 17px; padding: 15px; border-radius: 24px; }
+  .photo { border-radius: 16px; aspect-ratio: .88; }
+  .details { padding-block: 2px; }
+  .title { display: block; }
+  .title h4 { font-size: 28px; line-height: 1.05; }
+  .title > strong { display: block; margin-top: 7px; padding-top: 0; font-size: 15px; }
+  .ingredients { margin-top: 9px; font-size: 12px; line-height: 1.6; }
+  .actions { padding-top: 13px; gap: 8px; }
+  .add { gap: 9px; font-size: 11px; }
+  .addIcon { width: 42px; height: 42px; }
+  .quantity { padding: 5px 8px; font-size: 10px; }
+  .basket { bottom: 18px; left: 18px; right: 18px; gap: 18px; min-height: 64px; padding: 14px 20px; font-size: 15px; }
+}
+@media (max-width: 380px) {
+  .menu { padding-inline: 13px; }
+  .product { grid-template-columns: 80px minmax(0, 1fr); padding: 12px; gap: 13px; border-radius: 21px; }
+  .title h4 { font-size: 26px; }
+  .ingredients { font-size: 11.5px; }
+  .actions { gap: 6px; }
+  .add { gap: 6px; }
+  .quantity { font-size: 9px; padding-inline: 6px; }
+  .shortcuts a { padding-inline: 13px; }
+}
+@media (prefers-reduced-motion: reduce) { .menu *, .menu *::before, .menu *::after { transition: none !important; } }

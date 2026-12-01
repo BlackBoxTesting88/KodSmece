@@ -6,6 +6,7 @@ import BrandLogo from '../components/brand-logo';
 import SocialIcons from '../components/social-icons';
 import HoursStatus from '../components/hours-status';
 import MenuPhoto from '../components/menu-photo';
+import ComboPromo from '../components/combo-promo';
 import MealCustomizer from '../naruci/meal-customizer';
 import { canCustomize } from '../naruci/modifiers';
 import { crepesSections } from '../naruci/crepes-menu';
@@ -44,13 +45,6 @@ export default function SweetWorld() {
   return <div className={styles.page}>
     <a className="skip" href="#ponuda">Preskoči na palačinke</a>
     <header className={styles.header}>
-      <svg className={styles.logoFilter} aria-hidden="true" focusable="false" width="0" height="0">
-        <defs>
-          <filter id="sweet-logo-no-black" colorInterpolationFilters="sRGB">
-            <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  4 4 4 0 -0.2" />
-          </filter>
-        </defs>
-      </svg>
       <Link className={styles.logo} href="/" aria-label="Kod Šmece — izaberi slatki ili slani svet"><BrandLogo sweet /></Link>
       <nav aria-label="Slatki svet">
         <a href="#ponuda">Palačinke <span aria-hidden="true">↓</span></a>
@@ -169,6 +163,7 @@ export default function SweetWorld() {
       <div><span className={styles.footerLabel}>VIDIMO SE KOD ŠMECE</span><address><a href="https://www.google.com/maps/search/?api=1&query=Kara%C4%91or%C4%91eva+145+Valjevo">Karađorđeva 145, Valjevo ↗</a></address><HoursStatus /></div>
       <div className={styles.footerLinks}><a href="tel:+381649334933">064 9334 933</a><Link href="/giros/">Slani svet ↗</Link><Link href="/naruci/">Ceo meni ↗</Link><a href="#vrh">Na početak ↑</a><LegalFooterLink /></div>
     </footer>
+    <ComboPromo triggerId="ponuda" variant="sweet" />
     {selectedItem && <MealCustomizer item={selectedItem} onClose={() => setSelectedItem(null)} onSave={(selection, quantity) => { add(selectedItem.id, selection, quantity); setSelectedItem(null); }} />}
     {count > 0 && <Link href="/naruci/porudzbina/" className={styles.basket}><span>Korpa <b>{count}</b></span><strong>{money(total)} <span aria-hidden="true">↗</span></strong></Link>}
   </div>;

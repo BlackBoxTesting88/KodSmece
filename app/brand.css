@@ -16,6 +16,8 @@ body { background: var(--paper); color: var(--ink); overflow-x: clip; }
 .top:not(.footer) { background: #070707; color: var(--ink); border-color: #ffffff20; padding-block: 8px; }
 .top .logo, .site-footer .logo { display: block; line-height: 0; flex-shrink: 0; }
 .brand-logo { display: block; width: clamp(172px, 19vw, 240px); height: auto; object-fit: contain; mix-blend-mode: screen; }
+.brand-logo-filters { position: absolute; width: 0; height: 0; pointer-events: none; }
+.brand-logo-sweet { mix-blend-mode: normal; filter: url(#sweet-logo-no-black); }
 .top .order { background: var(--brand-orange); color: #070707; padding: 12px 23px; }
 .top .order:hover { background: #fff5e9; color: #070707; }
 .top nav a { color: #f9eee3; }

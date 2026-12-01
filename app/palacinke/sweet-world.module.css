@@ -3,8 +3,7 @@
 .eyebrow { font: 600 10px/1.5 var(--body); letter-spacing: .16em; }
 .header { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 14px 5vw; position: relative; z-index: 5; background: var(--pink); border-bottom: 1px solid #3d253726; min-height: 86px; }
 .logo { display: block; width: 173px; transform: rotate(-3deg); }
-.logo img { width: 100%; height: auto; object-fit: contain; mix-blend-mode: normal; filter: url(#sweet-logo-no-black); }
-.logoFilter { position: absolute; width: 0; height: 0; pointer-events: none; }
+.logo img { width: 100%; height: auto; object-fit: contain; mix-blend-mode: normal; }
 .header nav { display: flex; align-items: center; gap: 10px; }
 .header nav a { display: inline-flex; align-items: center; gap: 14px; min-height: 44px; padding: 6px 6px 6px 18px; border: 1px solid #3d253718; border-radius: 100px; background: #fff6e8a6; color: var(--plum); font-size: 12px; font-weight: 600; white-space: nowrap; transition: background .2s, transform .2s, box-shadow .2s; }
 .header nav a > span { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #f2adc270; font-size: 18px; font-weight: 500; line-height: 1; }
@@ -250,9 +249,9 @@
 .footerLinks { display: flex; flex-wrap: wrap; gap: 12px 20px; }
 .footerLinks > a:first-child { flex-basis: 100%; font-size: 18px; }
 .footerLinks > a:not(:first-child) { font-size: 10px; }
-.basket { position: fixed; bottom: 22px; right: 26px; z-index: 10; background: var(--plum); color: var(--cream); display: flex; gap: 35px; align-items: center; padding: 14px 20px; border-radius: 100px; box-shadow: 0 5px 25px #26122430; border: 1px solid #fff5; font-size: 12px; }
-.basket b { display: inline-grid; place-items: center; border-radius: 50%; width: 24px; height: 24px; background: var(--pink); color: var(--plum); margin-left: 8px; }
-.basket strong { font-size: 12px; font-weight: 500; }
+.basket { position: fixed; bottom: 26px; right: 28px; z-index: 20; max-width: calc(100vw - 36px); background: var(--plum); color: var(--cream); display: flex; justify-content: space-between; gap: 44px; align-items: center; min-height: 72px; padding: 18px 26px; border-radius: 100px; box-shadow: 0 5px 25px #26122430; border: 1px solid #fff5; font: 600 16px/1.4 var(--body); }
+.basket b { display: inline-grid; place-items: center; border-radius: 50%; min-width: 32px; height: 32px; padding-inline: 6px; background: var(--pink); color: var(--plum); margin-left: 8px; }
+.basket strong { font-size: inherit; font-weight: 600; white-space: nowrap; }
 .basket strong span { margin-left: 13px; }
 @keyframes plateIn { from { opacity: 0; transform: translateY(25px) rotate(-10deg); } to { opacity: 1; transform: translateY(0) rotate(-17deg); } }
 @media (min-width: 1700px) { .hero { padding-top: 70px; padding-bottom: 100px; } }
@@ -316,7 +315,7 @@
   .footerBrand > a { width: 140px; }
   .footerBrand :global(.footer-socials) { margin-top: 0; }
   .footerLinks { gap: 14px 25px; }
-  .basket { bottom: 14px; left: 18px; right: 18px; justify-content: space-between; padding: 12px 17px; }
+  .basket { bottom: 18px; left: 18px; right: 18px; gap: 18px; min-height: 64px; padding: 14px 20px; font-size: 15px; }
 }
 @media (max-width: 360px) { .header { padding-inline: 14px; gap: 9px; } }
 @media (prefers-reduced-motion: reduce) { .heroPlate { animation: none; } .page *, .page *::before, .page *::after { transition: none !important; } }
