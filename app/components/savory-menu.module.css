@@ -96,7 +96,7 @@
 .productBackdrop { position: absolute; inset: 0; z-index: 0; display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 60%; opacity: 0; transform: scale(1.025); transition: opacity .4s, transform .65s cubic-bezier(.2,.65,.25,1); pointer-events: none; }
 [data-menu-item="giros-pita"] .productBackdrop { object-position: center 35%; }
 .productWithPhoto::after { content: ''; position: absolute; inset: 0; z-index: 1; border-radius: inherit; background: linear-gradient(110deg, #3a1c10db, #5d2c13a6 55%, #321a0ac2); opacity: 0; transition: opacity .4s; pointer-events: none; }
-@media (hover: hover) and (pointer: fine) {
+@media (min-width: 701px) and (hover: hover) and (pointer: fine) {
   .productWithPhoto:hover, .productWithPhoto:focus-within { z-index: 3; translate: 0 -3px; border-color: #fff8; box-shadow: 0 18px 40px #2510064d; }
   .productWithPhoto:hover .productBackdrop, .productWithPhoto:focus-within .productBackdrop { opacity: 1; transform: scale(1); }
   .productWithPhoto:hover::after, .productWithPhoto:focus-within::after { opacity: 1; }
@@ -151,3 +151,13 @@
   .shortcuts a { padding-inline: 13px; }
 }
 @media (prefers-reduced-motion: reduce) { .menu *, .menu *::before, .menu *::after { transition: none !important; } }
+
+/* Dodir zadrzava jednu radnju: izbor dodataka uz vec vidljivu fotografiju. */
+@media (max-width: 700px), (hover: none), (pointer: coarse) {
+  .productWithPhoto { grid-template-columns: minmax(0, 1fr); min-height: 240px; padding: 20px; }
+  .productWithPhoto .productBackdrop { opacity: 1; transform: none; }
+  .productWithPhoto::after { opacity: 1; background: linear-gradient(110deg, #1b120de6, #2b1b10b3 65%, #23190c80); }
+  .productWithPhoto .photo { display: none; }
+  .productWithPhoto .title h4 button, .productWithPhoto .title > strong, .productWithPhoto .add { color: #fff8f3; }
+  .productWithPhoto .ingredients { color: #fff8f3ed; }
+}

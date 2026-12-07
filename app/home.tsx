@@ -99,7 +99,7 @@ export default function Home() {
         <BrandLogo sweet />
         <p className="poster-sticker">SLATKA STRANA ŠMECE</p>
         <h2 id="sweet-title">Šmecine<br /><em>palačinke.</em></h2>
-        <Link className="sweet-link" href="/palacinke/">Otkrij slatki svet <span aria-hidden="true">↗</span></Link>
+        <Link className="sweet-link" href="/palacinke/#vrh">Otkrij slatki svet <span aria-hidden="true">↗</span></Link>
       </div>
       <div className="sweet-photos">
         <figure className="sweet-photo-main"><img src={assetPath("/assets/10.webp")}  alt="Palačinka sa čokoladnim prelivom i keksom na plavom tanjiru" width="585" height="780" loading="lazy" /></figure>
@@ -134,7 +134,7 @@ export default function Home() {
       <div className="footer-brand">
         <Link className="logo" href="/" aria-label="Kod Šmece — izaberi slatki ili slani svet"><BrandLogo /></Link>
         <a className="footer-link" href="#vrh">Na početak ↑</a>
-        <Link className="footer-link" href="/palacinke/">Slatki svet ↗</Link>
+        <Link className="footer-link" href="/palacinke/#vrh">Slatki svet ↗</Link>
         <SocialIcons />
         <LegalFooterLink />
       </div>

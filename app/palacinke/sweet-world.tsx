@@ -51,7 +51,7 @@ export default function SweetWorld() {
       <Link className={styles.logo} href="/" aria-label="Kod Šmece — izaberi slatki ili slani svet"><BrandLogo sweet /></Link>
       <nav aria-label="Slatki svet">
         <a href="#ponuda">Palačinke <span aria-hidden="true">↓</span></a>
-        <Link href="/giros/">Slani svet <span aria-hidden="true">↗</span></Link>
+        <Link href="/giros/#vrh">Slani svet <span aria-hidden="true">↗</span></Link>
       </nav>
       <Link className={styles.cartLink} href="/naruci/porudzbina/">Korpa <span data-cart-count>{count}</span></Link>
     </header>
@@ -69,7 +69,7 @@ export default function SweetWorld() {
           <img className={styles.heroPlate} src={assetPath('/assets/pancake-plate.webp')} width="1200" height="1200" alt="Šmecina palačinka sa čokoladnim i belim prelivom, keksom i mrvicama" fetchPriority="high" />
           <span className={styles.handwritten} aria-hidden="true">ljubav na<br />prvi zalogaj ↗</span>
         </div>
-        <div className={styles.heroBottom}><span>SLATKI SVET / VALJEVO</span><a href="#ponuda">Spusti se po nešto slatko <span aria-hidden="true">↓</span></a><Link href="/giros/">Ili si ipak za giros? ↗</Link></div>
+        <div className={styles.heroBottom}><span>SLATKI SVET / VALJEVO</span><a href="#ponuda">Spusti se po nešto slatko <span aria-hidden="true">↓</span></a><Link href="/giros/#vrh">Ili si ipak za giros? ↗</Link></div>
       </section>
       <div className={styles.ribbon} aria-hidden="true"><span>Palačinke.</span><i>✳</i><span>Još jedan zalogaj.</span><i>✳</i><span>Palačinke.</span><i>✳</i><span>Još jedan zalogaj.</span></div>
       <section className={styles.menu} id="ponuda" aria-labelledby="pancakes-title">
@@ -141,7 +141,7 @@ export default function SweetWorld() {
           <div className={styles.togetherCopy}>
             <h2 id="together-title">Različiti ukusi.<br /><em>Jedna korpa.</em></h2>
             <p>Ti palačinku. Neko giros.<br />Sve stiže u jednoj porudžbini.</p>
-            <Link className={styles.savoryButton} href="/giros/">Zaviri u slani svet <span aria-hidden="true">↗</span></Link>
+            <Link className={styles.savoryButton} href="/giros/#vrh">Zaviri u slani svet <span aria-hidden="true">↗</span></Link>
           </div>
           <div className={styles.togetherPhoto}>
             <span className={styles.gyrosWord} aria-hidden="true">GIROS.</span>
@@ -154,7 +154,7 @@ export default function SweetWorld() {
     <footer className={styles.footer}>
       <div className={styles.footerBrand}><Link href="/" aria-label="Kod Šmece — izbor sveta"><BrandLogo sweet /></Link><SocialIcons /></div>
       <div><span className={styles.footerLabel}>VIDIMO SE KOD ŠMECE</span><address><a href="https://www.google.com/maps/search/?api=1&query=Kara%C4%91or%C4%91eva+145+Valjevo">Karađorđeva 145, Valjevo ↗</a></address><HoursStatus /></div>
-      <div className={styles.footerLinks}><a href="tel:+381649334933">064 9334 933</a><Link href="/giros/">Slani svet ↗</Link><Link href="/naruci/">Ceo meni ↗</Link><a href="#vrh">Na početak ↑</a><LegalFooterLink /></div>
+      <div className={styles.footerLinks}><a href="tel:+381649334933">064 9334 933</a><Link href="/giros/#vrh">Slani svet ↗</Link><Link href="/naruci/">Ceo meni ↗</Link><a href="#vrh">Na početak ↑</a><LegalFooterLink /></div>
     </footer>
     <ComboPromo triggerId="ponuda" variant="sweet" />
     {selectedItem && <MealCustomizer item={selectedItem} onClose={() => setSelectedItem(null)} onSave={(selection, quantity) => { add(selectedItem.id, selection, quantity); setSelectedItem(null); }} />}
