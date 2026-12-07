@@ -1,6 +1,6 @@
 import type { Category, MenuItem } from './menu';
 
-export type CrepesCourse = 'slatko' | 'slano' | 'dorucak';
+export type CrepesCourse = 'slatko' | 'slano' | 'dorucak' | 'pice';
 export type CrepesSection = { id: string; title: string; course: CrepesCourse; note?: string };
 type Row = [id: string, name: string, price: number, ingredients: string, options?: Partial<MenuItem>];
 export const crepesSections: CrepesSection[] = [];
@@ -33,6 +33,19 @@ group('slatke-classic', 'Classic slatke palačinke', 'slatko', 'palacinke', [
   ['slatka-jafa', 'Jafa palačinka', 490, 'Jafa krem|Plazma', { fasting: true }],
 ], true);
 
+group('slatke-lux', 'Lux palačinke', 'slatko', 'palacinke', [
+  ['lux-ferrero', 'Ferrero palačinka', 890, 'Ferrero krem|Lešnik|Plazma|Crna čokolada'],
+  ['lux-euroblok-crunch', 'Euroblok Crunch palačinka', 590, 'Eurokrem|Euroblok čokoladica|Hrskava napolitanka|Komadići lešnika|Bela čokolada'],
+  ['lux-plazma', 'Plazma palačinka', 690, 'Beli krem|Plazma u mleku|Plazma mrvice|Keks Plazma|Vanila sladoled'],
+  ['lux-spekulatius', 'Spekulatius palačinka', 690, 'Spekulatius krem|Spekulatius keks|Karamel nadev|Bela čokolada'],
+  ['lux-kit-kat', 'Kit Kat palačinka', 690, 'Kit Kat krem|Kit Kat čokoladice|Plazma|Toping čokolada'],
+  ['lux-kinder-jaje', 'Kinder jaje palačinka', 790, 'Kinder krem|Beli krem|Plazma|Kinder jaje'],
+  ['lux-bananica-bomb', 'Krem Bananica Bomb palačinka', 750, 'Štark bananica|Krem od bele čokolade|Sveže banane|Mlečna čokolada|Hrskave čokoladne mrvice'],
+  ['lux-twix', 'Twix palačinka', 790, 'Twix čokoladica|Karamel nadev|Mlečna čokolada|Plazma'],
+  ['lux-milka-oreo', 'Milka Oreo Dream palačinka', 790, 'Milka Oreo čokoladica|Beli krem|Oreo komadići|Bela čokolada|Čokoladni preliv'],
+  ['lux-najlepse-zelje', 'Najlepše želje Deluxe palačinka', 790, 'NŽ mlečna čokolada|Nutella krem|Lešnik|Komadići NŽ čokolade'],
+], true);
+
 group('slatke-upgrade', 'Upgrade palačinke', 'slatko', 'palacinke', [
   ['upgrade-brownie', 'Brownie', 800, 'Brownie|Plazma u mleku|Nutella krem|Kinder krem|Plazma'],
   ['upgrade-puslica', 'Puslica', 590, 'Puslice|Plazma u mleku|Beli krem|Bela čokolada|Pistać mrvice'],
@@ -54,16 +67,14 @@ group('slatke-americke', 'Američke palačinke', 'slatko', 'palacinke', [
   ['americka-proteinska', 'Proteinske američke palačinke', 590, 'Ovseno brašno|Malina|Protein preliv'],
 ], true);
 
-group('slatke-japanske', 'Japanske palačinke', 'slatko', 'palacinke', [
-  ['japanska-classic', 'Classic', 550, 'Med|Cimet|Orasi'],
-  ['japanska-dubai', 'Dubai', 790, 'Pistać krem|Čoko krem|Hrskavi kadaif'],
-  ['japanska-rafaelo', 'Rafaelo', 690, 'Rafaelo krem|Lešnik|Ananas|Malina'],
-  ['japanska-montreal', 'Montreal', 650, 'Javorov sirup|Lešnik|Puter|Šumsko voće'],
-  ['japanska-cherry', 'Cherry', 650, 'Nutela|Plazma|Banana|Višnje'],
-  ['japanska-ferrero', 'Ferrero', 890, 'Šumsko voće|Lešnik|Ferrero Rocher'],
-  ['japanska-smecin-mix', 'Šmecin mix', 600, 'Rafaelo krem|Malina džem|Plazma'],
+group('slatke-sushi', 'Sushi slatke palačinke', 'slatko', 'palacinke', [
+  ['sushi-nutela-banana', 'Nutela-banana sushi palačinka', 460, 'Nutela|Banana|Plazma|Toping'],
+  ['sushi-dubai-malina', 'Dubai malina sushi palačinka', 850, 'Kadaif|Pistać krem|Malina nadev|Mrvice pistaća'],
+  ['sushi-domaca', 'Domaća sushi palačinka', 390, 'Džem od šljive/kajsije|Orasi', { fasting: true }],
+  ['sushi-kids', 'Kids sushi palačinka', 450, 'Nutela|Krem bananice|Plazma|Šlag|Čokoladni preliv'],
+  ['sushi-smecin-mix', 'Šmecin mix sushi palačinka', 590, 'Rafaelo krem|Malina džem|Plazma'],
+  ['sushi-kinder', 'Kinder sushi palačinka', 550, 'Kinder krem|Plazma|Kinder čokoladica'],
 ], true);
-
 
 group('slatke-puffy', 'Puffy mini palačinkice', 'slatko', 'palacinke', [
   ['puffy-oreo', 'Oreo puffy palačinke', 390, 'Oreo krem|Beli krem|Oreo keks|Oreo mrvice|Plazma'],
@@ -109,11 +120,6 @@ group('gelato-panini', 'Gelato panini', 'slatko', 'deserti', [
   ['gelato-ferrero', 'Ferrero Royal', 420, 'Ferrero krem|Čoko/lešnik gelato|Lešnik|Brioš'],
 ], true);
 
-group('kolaci', 'Kolači', 'slatko', 'deserti', [
-  ['kolac-dubai', 'Dubai kolač', 450, ''],
-  ['kolac-trilece', 'Trileće', 350, ''],
-  ['kolac-dubai-malina', 'Dubai malina kolač', 550, ''],
-]);
 
 export const iceCreamFlavors = [
   ['vanila', 'Vanila', 120], ['linolada', 'Linolada', 140], ['stracciatella', 'Stracciatella', 120],
@@ -133,6 +139,14 @@ group('slane-classic', 'Classic slane palačinke', 'slano', 'palacinke', [
   ['slana-cezar', 'Cezar palačinka', 680, 'Dimljena piletina|Pančeta|Parmezan|Iceberg salata|Cezar dresing'],
   ['slana-proteinska', 'Proteinska palačinka', 680, 'Ovsena palačinka|Dimljena piletina|Iceberg salata|Proteinski sir'],
 ]);
+group('slane-sushi', 'Sushi slane palačinke', 'slano', 'palacinke', [
+  ['sushi-planinska', 'Sushi planinska slana palačinka', 590, 'Pršuta|Duvan čvarci|Kajmak|Kuvano jaje|Dresing'],
+  ['sushi-prosciutto-mozzarella', 'Prosciutto – Mozzarella slana palačinka', 590, 'Pršuta|Mozzarella|Rukola|Dresing'],
+  ['sushi-grcka', 'Sushi grčka slana palačinka', 490, 'Šunka|Kačkavalj|Feta sir|Zeleni mix|Čeri|Masline|Dresing'],
+  ['sushi-kulen-salsa', 'Kulen salsa', 490, 'Kulen|Kačkavalj|Meksička salsa|Kečap|Čeri'],
+  ['sushi-pileci-file-zdenka', 'Pileći file – Zdenka', 570, 'Pileći file salama|Zdenka|Iceberg|Dresing majonez|Čeri'],
+]);
+
 group('tortilje', 'Tortilje', 'slano', 'obroci', [
   ['tortilja-sefova', 'Šefova tortilja', 420, 'Tortilja|Jaja|Kačkavalj|Paradajz|Rukola|Pavlaka|Šunka'],
   ['tortilja-pizza', 'Pizza tortilja', 390, 'Tortilja|Pelat|Kačkavalj|Šunka|Majonez|Origano'],
@@ -161,7 +175,42 @@ group('dorucak-jaja', 'Prženice, jaja i omleti', 'dorucak', 'dorucak', [
   ['dorucak-omlet-prsut', 'Omlet sa njeguškim pršutom', 580, '3 jaja|Njeguški pršut|Masline|Hleb|Čeri|Feta|Rukola'],
   ['dorucak-omlet-kulen', 'Omlet sa kulenom', 480, '3 jaja|Kulen|Kačkavalj|Hleb|Čeri|Feta|Rukola'],
 ], false, 'Doručak se služi do 13 h.');
-group('dorucak-brunch', 'Brunch', 'dorucak', 'dorucak', [
-  ['dorucak-balkanski', 'Balkanski brunch', 550, 'Američke palačinke|Pršuta|Kulen|Kajmak|Ajvar|Badem|Kuvano jaje|Kiseli krastavčići|Rukola|Čeri'],
-  ['dorucak-tropski', 'Tropski miks', 500, 'Američke palačinke|Krem|Med|Puter|Džem od kajsije|Kivi|Banane|Badem|Sezonsko voće'],
-], false, 'Doručak se služi do 13 h.');
+
+// Privremena cena kafa: 550 RSD za obe verzije, prema dogovoru sa vlasnikom sajta.
+group('kafe-sa-ukusima', 'Kafe sa ukusima', 'pice', 'pice', [
+  ['kafa-kinder-white', 'Kinder White Latte', 550, '', { flavors: ['Topla', 'Ledena'] }],
+  ['kafa-salted-caramel', 'Salted Caramel Latte', 550, '', { flavors: ['Topla', 'Ledena'] }],
+  ['kafa-pistachio-dream', 'Pistachio Dream Latte', 550, '', { flavors: ['Topla', 'Ledena'] }],
+  ['kafa-lotus-biscoff', 'Lotus Biscoff Latte', 550, '', { flavors: ['Topla', 'Ledena'] }],
+  ['kafa-raffaello-coconut', 'Raffaello Coconut Latte', 550, '', { flavors: ['Topla', 'Ledena'] }],
+], false, 'Dostupne u toploj i ledenoj verziji.');
+
+group('smoothie', 'Smoothie', 'pice', 'pice', [
+  ['smoothie-berry-blue', 'Berry blue smoothie', 390, 'Borovnica|Banana|Grčki jogurt|Med|Čia'],
+  ['smoothie-power-protein', 'Power protein smoothie', 390, 'Whey protein|Banana|Kakao|Kikiriki puter|Biljno mleko'],
+  ['smoothie-vanilla-boost', 'Vanilla boost smoothie', 450, 'Jagoda|Malina|Banana|Biljno mleko|Whey vanila|Čia'],
+]);
+
+group('sejkovi', 'Šejkovi', 'pice', 'pice', [
+  ['sejk-visnja-banana', 'Višnja – banana šejk', 370, 'Višnja|Banana|Plazma|Mleko'],
+  ['sejk-coko-banana', 'Čoko – banana šejk', 370, 'Plazma|Kakao|Banana|Biljno mleko|Cimet|Urma'],
+  ['sejk-plazma', 'Plazma šejk', 350, 'Plazma|Mleko|Slatka pavlaka|Šećer'],
+]);
+
+group('proteinski-sejkovi', 'Proteinski šejkovi Classic', 'pice', 'pice', [
+  ['protein-cokolada', 'Proteinski šejk Classic – čokolada', 250, '', { description: 'Ukus čokolade.' }],
+  ['protein-cookies-cream', 'Proteinski šejk Classic – Cookies & Cream', 250, '', { description: 'Ukus Cookies & Cream.' }],
+  ['protein-kokos', 'Proteinski šejk Classic – kokos', 250, '', { description: 'Ukus kokosa.' }],
+  ['protein-vanila', 'Proteinski šejk Classic – vanila', 250, '', { description: 'Ukus vanile.' }],
+]);
+
+group('cedjeni-sokovi', 'Ceđeni sokovi', 'pice', 'pice', [
+  ['sok-tropiko', 'Tropiko', 350, 'Ananas|Jabuka|Pomorandža'],
+  ['sok-toscana', 'Toscana', 350, 'Jabuka|Limun|Grejp|Pomorandža'],
+  ['sok-bali', 'Bali', 380, 'Ananas|Mandarina|Kruška|Pomorandža'],
+  ['sok-detox', 'Detox', 400, 'Zelena jabuka|Limun|Pomorandža'],
+  ['sok-citrus-boost', 'Citrus Boost', 350, 'Grejp|Pomorandža|Limun'],
+  ['sok-favorito', 'Favorito', 400, 'Kivi|Limeta|Ananas|Jabuka'],
+  ['sok-pomorandza', 'Ceđena pomorandža', 290, 'Pomorandža'],
+  ['sok-jabuka', 'Ceđena jabuka', 300, 'Jabuka'],
+], false, 'Porcija 0,3 l.');

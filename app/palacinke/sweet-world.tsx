@@ -7,6 +7,7 @@ import SocialIcons from '../components/social-icons';
 import HoursStatus from '../components/hours-status';
 import MenuPhoto from '../components/menu-photo';
 import ComboPromo from '../components/combo-promo';
+import BajaderaFeature from './bajadera-feature';
 import MealCustomizer from '../naruci/meal-customizer';
 import { canCustomize } from '../naruci/modifiers';
 import { crepesSections } from '../naruci/crepes-menu';
@@ -22,6 +23,7 @@ const pancakeFilters = [
   { id: 'slatko', label: 'Slatko' },
   { id: 'slano', label: 'Slano' },
   { id: 'dorucak', label: 'Doručak' },
+  { id: 'pice', label: 'Piće' },
 ] as const;
 type PancakeFilter = typeof pancakeFilters[number]['id'];
 
@@ -30,10 +32,11 @@ export default function SweetWorld() {
   const [pancakeFilter, setPancakeFilter] = useState<PancakeFilter>('sve');
   const [selectedItem, setSelectedItem] = useState<MenuItem | null>(null);
   const menuHeading = {
-    sve: { eyebrow: 'ZA SVAKI UKUS.', title: 'Baš tvoj', description: 'Slatko, slano i doručak na jednom mestu.' },
+    sve: { eyebrow: 'ZA SVAKI UKUS.', title: 'Baš tvoj', description: 'Slatko, slano, doručak i piće na jednom mestu.' },
     slatko: { eyebrow: 'VREME JE ZA NEŠTO SLATKO.', title: 'Tvoj slatki', description: 'Od klasičnih palačinki do naših slatkih specijala.' },
     slano: { eyebrow: 'VREME JE ZA NEŠTO SLANO.', title: 'Tvoj slani', description: 'Slane palačinke, tortilje i italijanski sendviči.' },
-    dorucak: { eyebrow: 'DOBAR DAN POČINJE DOBRIM ZALOGAJEM.', title: 'Za dobro', description: 'Prženice, jaja i brunch. Doručak do 13 h.' },
+    dorucak: { eyebrow: 'DOBAR DAN POČINJE DOBRIM ZALOGAJEM.', title: 'Za dobro', description: 'Prženice, jaja i omleti. Doručak do 13 h.' },
+    pice: { eyebrow: 'VREME JE ZA OSVEŽENJE.', title: 'Tvoj omiljeni', description: 'Kafe sa ukusima, smoothie, šejkovi i ceđeni sokovi.' },
   }[pancakeFilter];
   const visibleSections = crepesSections.filter(section => pancakeFilter === 'sve' || section.course === pancakeFilter);
 
@@ -91,7 +94,7 @@ export default function SweetWorld() {
               </button>
             ))}
           </div>
-          <div id="pancake-products">
+          <div id="pancake-products" className={styles.menuCatalog}>
             {visibleSections.map(section => <section className={styles.menuGroup} key={section.id} aria-labelledby={`group-${section.id}`}>
               <header className={styles.groupHeading}>
                 <h3 id={`group-${section.id}`}>{section.title}</h3>
@@ -101,7 +104,9 @@ export default function SweetWorld() {
                 {crepes.filter(item => item.menuGroup === section.id).map(item => {
                   const quantity = cart.filter(line => line.productId === item.id).reduce((sum, line) => sum + line.quantity, 0);
                   const customizable = canCustomize(item);
-                  return <article className={styles.product} key={item.id}>
+                  return <article className={`${styles.product}${item.photo ? ` ${styles.productWithPhoto}` : ''}`} key={item.id} data-menu-item={item.id}>
+                    <span className={styles.productWatermark} aria-hidden="true">KŠ</span>
+                    {item.photo && <img className={styles.productBackdrop} src={assetPath(`/assets/${item.photo}`)} alt="" aria-hidden="true" width="585" height="780" loading="lazy" />}
                     {customizable ? <button className={`${styles.productPhoto} ${styles.photoButton}`} type="button" disabled={!ready} onClick={() => chooseItem(item)} aria-label={`Pogledaj i prilagodi: ${item.name}`}><MenuPhoto item={item} /></button>
                       : <div className={styles.productPhoto}><MenuPhoto item={item} /></div>}
                     <div className={styles.productDetails}>
@@ -114,7 +119,7 @@ export default function SweetWorld() {
                       <div className={styles.productActions}>
                         {quantity > 0 && <span className={styles.quantity}>{quantity} u korpi</span>}
                         <button type="button" disabled={!ready} onClick={() => chooseItem(item)} className={styles.add} aria-label={`${customizable ? 'Prilagodi i dodaj' : 'Dodaj u korpu'}: ${item.name}`}>
-                          <span>{customizable ? 'Izaberi dodatke' : quantity > 0 ? 'Dodaj još' : 'Dodaj'}</span><span className={styles.addIcon} aria-hidden="true">+</span>
+                          <span>{customizable ? item.category === 'pice' ? 'Izaberi verziju' : 'Izaberi dodatke' : quantity > 0 ? 'Dodaj još' : 'Dodaj'}</span><span className={styles.addIcon} aria-hidden="true">+</span>
                         </button>
                       </div>
                     </div>
@@ -126,19 +131,7 @@ export default function SweetWorld() {
           <Link className={styles.textLink} href="/naruci/">Zaviri i među girose i burgere <span aria-hidden="true">↗</span></Link>
         </div>
       </section>
-      <section className={styles.bajadera} id="bajadera" aria-labelledby="bajadera-title">
-        <div className={styles.bajaderaCopy}>
-          <p className={styles.eyebrow}>IZ ŠMECINOG SLATKOG SVETA</p>
-          <h2 id="bajadera-title">Bajadera.<br /><em>Za pamćenje.</em></h2>
-          <p>Neke palačinke zaslužuju<br />posebno mesto.</p>
-          <a className={styles.lightButton} href="#ponuda">Pronađi svoj slatki izbor <span aria-hidden="true">↗</span></a>
-          <span className={styles.bajaderaStamp} aria-hidden="true">Još samo<br />jedan griz.</span>
-        </div>
-        <div className={styles.bajaderaVisual}>
-          <span className={styles.bajaderaNote} aria-hidden="true">Slatki<br />specijal.</span>
-          <figure className={styles.bajaderaPhoto}><img src={assetPath('/assets/bajadera-poster.webp')} alt="Šmecin poster Bajadera palačinke, sa prelivom i lešnicima" width="900" height="1600" loading="lazy" /></figure>
-        </div>
-      </section>
+      <BajaderaFeature />
       <section className={styles.together} id="slani-svet" aria-labelledby="together-title">
         <div className={styles.togetherInner}>
           <div className={styles.worldBridge}>

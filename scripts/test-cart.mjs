@@ -15,7 +15,7 @@ for (const name of ['crepes-menu', 'menu', 'modifiers', 'cart-model', 'fulfillme
 }
 const require = createRequire(import.meta.url);
 const { menu, promoCombo, resolveMenuItem } = require(join(compiled, 'menu.js'));
-const { emptySelection, normalizeSelection, optionGroups, canCustomize, unitPrice } = require(join(compiled, 'modifiers.js'));
+const { emptySelection, normalizeSelection, optionGroups, optionQuantity, setOptionQuantity, canCustomize, unitPrice } = require(join(compiled, 'modifiers.js'));
 const { makeLine, addLine, changeLine, replaceLine, restoreCart, migrateCart, priceCart, maxQuantity } = require(join(compiled, 'cart-model.js'));
 const { getCartVenues } = require(join(compiled, 'fulfillment.js'));
 process.on('exit', () => rmSync(compiled, { recursive: true, force: true }));
@@ -89,7 +89,7 @@ test('invalid saved options and quantities are rejected and all selection limits
     { productId: 'burger-klasik', quantity: 1.5 },
     { productId: 'burger-klasik', quantity: '2' },
   ] });
-  assert.equal(lines.length, 1);
+  assert.deepEqual(lines.map(line => line.productId), ['giros-pita', 'sushi-nutela-banana']);
   assert.equal(lines[0].quantity, 2);
 });
 
@@ -164,15 +164,14 @@ test('restored baskets recalculate venue restrictions from the catalog', () => {
 });
 
 
-test('confirmed creperie catalog has unique IDs and contains no drink items', () => {
+test('updated creperie catalog has unique IDs, supplied prices and the correct venue', () => {
   const crepes = menu.filter(item => item.menuGroup);
-  assert.equal(crepes.length, 95);
+  assert.equal(crepes.length, 127);
   assert.equal(new Set(menu.map(item => item.id)).size, menu.length);
   for (const item of crepes) {
     assert.ok(Number.isInteger(item.price) && item.price > 0, item.id);
     assert.deepEqual(item.venues, ['crepes']);
-    assert.ok(['slatko','slano','dorucak'].includes(item.course));
-    assert.ok(!/smoothie|šejk|limunada|ledeni čaj|ceđeni sok/i.test(item.name));
+    assert.ok(['slatko','slano','dorucak','pice'].includes(item.course));
   }
   assert.equal(resolveMenuItem('slatka-nutela').price, 390);
   assert.equal(resolveMenuItem('slatka-dubai-malina').price, 850);
@@ -192,15 +191,71 @@ test('sweet extras use supplied prices, are per portion, and survive restoration
   assert.equal(addLine([sweet],makeLine('slatka-nutela')).length, 2);
 });
 
-test('sweet choices reject savory extras and drinks, and only one ice cream flavor is billed', () => {
+test('sweet choices reject savory extras and drinks, and bill every ice cream flavor', () => {
   const item = resolveMenuItem('slatka-nutela');
   const normalized = normalizeSelection(item, selection(['coca-cola','kajmak','tartar','ice-vanila','ice-linolada'],['Sir']));
-  assert.deepEqual(normalized.optionIds,['ice-vanila']);
+  assert.deepEqual(normalized.optionIds,['ice-linolada','ice-vanila']);
   assert.deepEqual(normalized.omitted,[]);
-  assert.equal(unitPrice(item,normalized),510);
+  assert.equal(unitPrice(item,normalized),650);
   assert.equal(unitPrice(item,selection(['ice-linolada'])),530);
   assert.equal(unitPrice(item,selection(['ice-none'])),390);
   assert.ok(!optionGroups(item).some(group=>group.id==='drinks'));
+});
+
+test('multiple scoops of the same and different flavors are charged per portion and can be removed', () => {
+  const item = resolveMenuItem('slatka-nutela');
+  let value = setOptionQuantity(item, selection(['fruit-malina']), 'ice-vanila', 2);
+  value = setOptionQuantity(item, value, 'ice-linolada', 1);
+  assert.equal(optionQuantity(value, 'ice-vanila'), 2);
+  assert.equal(optionQuantity(value, 'ice-linolada'), 1);
+  const line = makeLine(item.id, value, 2);
+  assert.equal(priceCart([line])[0].unitPrice, 390 + 120 + 2 * 120 + 140);
+  assert.equal(total([line]), (390 + 120 + 2 * 120 + 140) * 2);
+  assert.deepEqual(priceCart([line])[0].options.filter(option => option.id.startsWith('ice-')).map(option => [option.id, option.quantity]), [['ice-vanila', 2], ['ice-linolada', 1]]);
+  value = setOptionQuantity(item, value, 'ice-vanila', 1);
+  assert.equal(value.optionQuantities, undefined);
+  value = setOptionQuantity(item, value, 'ice-vanila', 0);
+  value = setOptionQuantity(item, value, 'ice-linolada', 0);
+  assert.deepEqual(value.optionIds, ['fruit-malina']);
+  assert.equal(unitPrice(item, value), 510);
+});
+
+test('scoop counts survive restoration and editing, while distinct quantities stay separate', () => {
+  const item = resolveMenuItem('slatka-nutela');
+  const one = makeLine(item.id, selection(['ice-vanila']));
+  const two = makeLine(item.id, setOptionQuantity(item, emptySelection(), 'ice-vanila', 2));
+  assert.notEqual(one.key, two.key);
+  const cart = addLine([one], two);
+  assert.equal(cart.length, 2);
+  const restored = restoreCart({ version: 2, lines: cart });
+  assert.deepEqual(restored, cart);
+  assert.equal(total(restored), 510 + 630);
+  const merged = replaceLine(restored, two.key, one.selection, 2);
+  assert.equal(merged.length, 1);
+  assert.equal(merged[0].quantity, 3);
+  assert.equal(total(merged), 3 * 510);
+  const legacy = restoreCart({ version: 2, lines: [{ productId: item.id, quantity: 1, selection: selection(['ice-vanila']) }] });
+  assert.deepEqual(legacy, [one]);
+});
+
+test('invalid scoop counts are rejected and cannot multiply other extras or exceed the group limit', () => {
+  const item = resolveMenuItem('slatka-nutela');
+  for (const bad of [-1, 0, 1.5, '3', null, NaN, Infinity]) {
+    const invalid = normalizeSelection(item, { ...selection(['ice-vanila']), optionQuantities: { 'ice-vanila': bad } });
+    assert.equal(optionQuantity(invalid, 'ice-vanila'), 0);
+    assert.equal(unitPrice(item, invalid), 390);
+  }
+  const bounded = normalizeSelection(item, { ...selection(['fruit-malina', 'ice-vanila', 'ice-linolada']), optionQuantities: { 'fruit-malina': 9, 'ice-vanila': 999, 'ice-linolada': 4, unknown: 8 } });
+  const limit = optionGroups(item).find(group => group.id === 'sweet-ice').max;
+  assert.equal(optionQuantity(bounded, 'fruit-malina'), 1);
+  assert.equal(optionQuantity(bounded, 'ice-vanila'), limit);
+  assert.equal(optionQuantity(bounded, 'ice-linolada'), 0);
+  assert.equal(unitPrice(item, bounded), 390 + 120 + limit * 120);
+  assert.deepEqual(setOptionQuantity(item, bounded, 'fruit-malina', 8), bounded);
+  assert.deepEqual(normalizeSelection(item, bounded), bounded);
+  const atLimit = setOptionQuantity(item, bounded, 'ice-linolada', 1);
+  assert.equal(optionQuantity(atLimit, 'ice-linolada'), 0);
+  assert.equal(optionQuantity(atLimit, 'ice-vanila'), limit);
 });
 
 test('Baba Jokine defaults to a mix and preserves the chosen box flavor separately', () => {
@@ -213,10 +268,54 @@ test('Baba Jokine defaults to a mix and preserves the chosen box flavor separate
 });
 
 test('all new creperie categories keep the correct pickup venue and legacy pancake IDs migrate', () => {
-  for (const id of ['slana-classic','tortilja-sefova','sendvic-diavola','dorucak-balkanski','bubble-oreo','gelato-nutella-dream']) {
+  for (const id of ['slana-classic','tortilja-sefova','sendvic-diavola','dorucak-przenice','lux-ferrero','sushi-planinska','sushi-kinder','smoothie-berry-blue','sok-tropiko','protein-cokolada','bubble-oreo','gelato-nutella-dream']) {
     assert.deepEqual(getCartVenues([makeLine(id)]),['crepes'],id);
   }
   const legacy = restoreCart({version:2,lines:[{productId:'palacinka-cokolada',quantity:2}]});
   assert.equal(legacy[0].productId,'slatka-nutela');
   assert.equal(total(legacy),780);
+});
+
+
+test('withdrawn categories cannot be ordered or restored from an old basket', () => {
+  const withdrawn = ['japanska-classic', 'japanska-dubai', 'kolac-dubai', 'kolac-trilece', 'dorucak-balkanski', 'dorucak-tropski'];
+  for (const id of withdrawn) assert.equal(makeLine(id), null, id);
+  assert.ok(!menu.some(item => ['slatke-japanske', 'kolaci', 'dorucak-brunch'].includes(item.menuGroup)));
+  const restored = restoreCart({version: 2, lines: [
+    ...withdrawn.map(productId => ({productId, quantity: 1})),
+    {productId: 'sushi-kinder', quantity: 2},
+  ]});
+  assert.deepEqual(restored.map(line => line.productId), ['sushi-kinder']);
+  assert.equal(total(restored), 1100);
+});
+
+test('new pancake and drink prices are billed correctly in a mixed creperie basket', () => {
+  const cart = [makeLine('lux-ferrero', selection(['cream-nutella']), 2), makeLine('sushi-planinska'), makeLine('sushi-domaca'), makeLine('smoothie-vanilla-boost'), makeLine('sok-pomorandza', selection(['kajmak']), 2), makeLine('protein-vanila')];
+  assert.equal(total(cart), (890 + 150) * 2 + 590 + 390 + 450 + 290 * 2 + 250);
+  assert.deepEqual(getCartVenues(cart), ['crepes']);
+  assert.deepEqual(restoreCart({version: 2, lines: cart}), cart);
+  assert.deepEqual(cart[4].selection.optionIds, []);
+  assert.equal(resolveMenuItem('sushi-domaca').fasting, true);
+});
+
+
+test('hot and iced coffees stay separate, preserve their version and cost 550 RSD each', () => {
+  const coffees = menu.filter(item => item.menuGroup === 'kafe-sa-ukusima');
+  assert.equal(coffees.length, 5);
+  for (const item of coffees) {
+    assert.equal(item.price, 550);
+    assert.deepEqual(item.flavors, ['Topla', 'Ledena']);
+    assert.equal(canCustomize(item), true);
+    assert.deepEqual(optionGroups(item).map(group => group.id), ['drink-version']);
+    assert.deepEqual(normalizeSelection(item, emptySelection()).optionIds, ['flavor-0']);
+    const hot = makeLine(item.id);
+    const iced = makeLine(item.id, selection(['flavor-1', 'cream-pistac', 'kajmak']));
+    const cart = addLine([hot], iced);
+    assert.equal(cart.length, 2);
+    assert.deepEqual(iced.selection.optionIds, ['flavor-1']);
+    assert.equal(total(cart), 1100);
+    assert.deepEqual(restoreCart({version: 2, lines: cart}), cart);
+    assert.deepEqual(getCartVenues(cart), ['crepes']);
+    assert.equal(normalizeSelection(item, selection(['flavor-0', 'flavor-1'])).optionIds.length, 1);
+  }
 });

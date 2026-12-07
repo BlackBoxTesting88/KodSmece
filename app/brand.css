@@ -150,7 +150,14 @@ body .shop-page { --shop-light: #191715; --shop-line: #ffffff26; background: #07
 .shop-page .shop-cart-link span { color: #070707; }
 .shop-page .shop-masthead-image { background: #fff1e3; }
 .shop-page .shop-category { --category-tone: #171411; border: 1px solid #fd892238; }
-.shop-page .shop-gyros { --category-tone: #17100b; }
+.shop-page .shop-gyros, .shop-page .shop-burgers {
+  --category-tone: radial-gradient(ellipse at 100% 0, #d2783566, transparent 70%), linear-gradient(135deg, #713a1d, #442719);
+  border-color: #ffbf7d66;
+}
+.shop-page .shop-gyros .product-card, .shop-page .shop-burgers .product-card { background: linear-gradient(145deg, #704027, #48291b); }
+.shop-page .shop-gyros .product-ingredients, .shop-page .shop-burgers .product-ingredients { color: #f1d8c2; }
+.shop-page .shop-gyros .product-price, .shop-page .shop-burgers .product-price,
+.shop-page .shop-category.shop-gyros h2, .shop-page .shop-category.shop-burgers h2 { color: #ffd09f; }
 .shop-page .shop-category header > span { color: #cdbfaf; }
 .shop-page .shop-category h2 { color: var(--brand-orange); }
 .shop-page .shop-sweets { --category-tone: #f0a7ad; border-color: #8bd3ed; color: #251923; }

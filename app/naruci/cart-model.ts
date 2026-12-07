@@ -8,7 +8,8 @@ export type CartLine = { key: string; productId: string; quantity: number; selec
 export type PricedLine = CartLine & { item: MenuItem; unitPrice: number; total: number; options: ReturnType<typeof selectedOptions> };
 
 export function lineKey(productId: string, selection: MealSelection) {
-  return JSON.stringify([productId, selection.optionIds, selection.omitted, selection.note]);
+  const quantities = selection.optionIds.filter(id => (selection.optionQuantities?.[id] ?? 1) > 1).map(id => [id, selection.optionQuantities![id]]);
+  return JSON.stringify([productId, selection.optionIds, selection.omitted, selection.note, ...(quantities.length ? [quantities] : [])]);
 }
 
 export function makeLine(productId: string, rawSelection: unknown = emptySelection(), quantity = 1): CartLine | null {

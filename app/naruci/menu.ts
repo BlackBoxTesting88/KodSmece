@@ -1,13 +1,13 @@
 import { crepesMenu } from './crepes-menu';
 
 // Slatki svet: dostavljeni jelovnik. Postojeća slana ponuda ostaje odvojena.
-export type Category = 'burgeri' | 'giros' | 'palacinke' | 'obroci' | 'dorucak' | 'deserti';
+export type Category = 'burgeri' | 'giros' | 'palacinke' | 'obroci' | 'dorucak' | 'deserti' | 'pice';
 export type Venue = 'savory' | 'crepes';
 
 export type MenuItem = {
   id: string;
   category: Category;
-  course?: 'slatko' | 'slano' | 'dorucak';
+  course?: 'slatko' | 'slano' | 'dorucak' | 'pice';
   menuGroup?: string;
   sweetExtras?: boolean;
   flavors?: string[];

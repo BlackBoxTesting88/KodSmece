@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
+import { assetPath } from '../asset-path';
 import MenuPhoto from './menu-photo';
 import MealCustomizer from '../naruci/meal-customizer';
 import { money, useCart } from '../naruci/cart';
@@ -51,7 +52,8 @@ export default function SavoryMenu() {
           <div className={styles.products}>
             {savoryItems.filter(item => item.category === group.id).map(item => {
               const quantity = cart.filter(line => line.productId === item.id).reduce((sum, line) => sum + line.quantity, 0);
-              return <article className={styles.product} key={item.id}>
+              return <article className={`${styles.product}${item.photo ? ` ${styles.productWithPhoto}` : ''}`} key={item.id} data-menu-item={item.id}>
+                {item.photo && <img className={styles.productBackdrop} src={assetPath(`/assets/${item.photo}`)} alt="" aria-hidden="true" width="585" height="780" loading="lazy" />}
                 <button className={styles.photo} type="button" disabled={!ready} onClick={() => setSelectedItem(item)} aria-label={`Pogledaj i prilagodi: ${item.name}`}>
                   <MenuPhoto item={item} />
                 </button>

@@ -132,21 +132,119 @@ body:has(.meal-dialog[open]) { overflow: hidden; }
 }
 @media (prefers-reduced-motion: reduce) { .meal-dialog[open] { animation: none; } .meal-dialog * { transition: none; } }
 
-/* Isti prozor za dodatke, u bojama Slatkog sveta. */
-.meal-dialog-crepes { border-color: #f2adc270; background: #281d28; }
-.meal-dialog-crepes .meal-options { scrollbar-color: #a27694 #281d28; }
-.meal-dialog-crepes .meal-kicker, .meal-dialog-crepes .meal-base-price, .meal-dialog-crepes .meal-step,
-.meal-dialog-crepes .meal-choice-price, .meal-dialog-crepes .meal-group-hint > span,
-.meal-dialog-crepes .meal-unit-price output, .meal-dialog-crepes .meal-options-heading h3 span { color: #f2adc2; }
-.meal-dialog-crepes .meal-choice input { accent-color: #f2adc2; }
-.meal-dialog-crepes .meal-choice.is-picked { background: #f2adc218; border-color: #f2adc290; }
-.meal-dialog-crepes .meal-choice:hover { border-color: #f2adc270; background: #f2adc210; }
-.meal-dialog-crepes .meal-save { background: #f2adc2; border-color: #f2adc2; color: #3d2537; }
-.meal-dialog-crepes .meal-save:hover { background: #f7cad8; }
-.meal-dialog-crepes .meal-footer { background: #241824; border-color: #f2adc240; }
-.meal-dialog-crepes .meal-quantity { border-color: #f2adc245; }
-.meal-dialog-crepes .meal-quantity button { background: #f2adc220; color: #f2adc2; }
-.meal-dialog-crepes .meal-quantity button:hover { background: #f2adc240; }
-.meal-dialog-crepes .meal-close { background: #281d28ed; }
-.meal-dialog-crepes :focus-visible { outline-color: #f2adc2; }
+/* Roze paleta Slatkog sveta. */
+.meal-dialog-crepes {
+  color-scheme: light;
+  border-color: #bd8aa2;
+  background: #f5d3e1;
+  color: #3d2537;
+  box-shadow: 0 24px 90px #3d253745;
+}
+.meal-dialog-crepes::backdrop { background: #34243880; }
+.meal-dialog-crepes .meal-intro { background: #f5d3e1; }
+.meal-dialog-crepes div.meal-hero-photo { background: linear-gradient(135deg, #f7e2eb, #efbdd2); }
+.meal-dialog-crepes .meal-intro::after { background: linear-gradient(180deg, #f5d3e100 12%, #f5d3e14d 40%, #f5d3e1f5 72%, #f5d3e1); }
+.meal-dialog-crepes .meal-intro-copy > p:not(.meal-base-price):not(.meal-base-ingredients),
+.meal-dialog-crepes .meal-base-price small,
+.meal-dialog-crepes .meal-base-ingredients,
+.meal-dialog-crepes .meal-options-heading > p,
+.meal-dialog-crepes .meal-group-hint,
+.meal-dialog-crepes .meal-note > span,
+.meal-dialog-crepes .meal-unit-price > span,
+.meal-dialog-crepes .meal-unit-price small { color: #574454; }
+.meal-dialog-crepes .meal-base-ingredients { border-color: #7b617740; }
+.meal-dialog-crepes .meal-base-ingredients span { color: #3d2537; }
+.meal-dialog-crepes .meal-options {
+  border-left: 1px solid #94627d33;
+  background: radial-gradient(ellipse at 100% 0, #fff6e880, transparent 60%), linear-gradient(145deg, #f8e4ec, #efbdd2);
+  scrollbar-color: #c58aa7 #f5d3e1;
+}
+.meal-dialog-crepes .meal-options-heading > span { color: #775166; }
+.meal-dialog-crepes .meal-kicker,
+.meal-dialog-crepes .meal-base-price,
+.meal-dialog-crepes .meal-step,
+.meal-dialog-crepes .meal-choice-price,
+.meal-dialog-crepes .meal-group-hint > span,
+.meal-dialog-crepes .meal-unit-price output,
+.meal-dialog-crepes .meal-options-heading h3 span { color: #713a59; }
+.meal-dialog-crepes .meal-group legend { color: #3d2537; border-color: #94627d40; }
+.meal-dialog-crepes .meal-choice,
+.meal-dialog-crepes .meal-omission-choices label { background: #ffffffb3; border-color: #94627d47; }
+.meal-dialog-crepes .meal-choice input,
+.meal-dialog-crepes .meal-omission-choices input { accent-color: #8a4d6b; }
+.meal-dialog-crepes .meal-choice:hover { background: #fff5f9; border-color: #7b4b6a8f; }
+.meal-dialog-crepes .meal-choice.is-picked,
+.meal-dialog-crepes .meal-omission-choices .is-picked { background: #eeb5cd; border-color: #9b577b; color: #3d2537; }
+.meal-dialog-crepes .meal-note { color: #3d2537; }
+.meal-dialog-crepes .meal-note textarea { background: #ffffffcc; border-color: #94627d66; color: #3d2537; }
+.meal-dialog-crepes .meal-note textarea::placeholder { color: #6b6471; }
+.meal-dialog-crepes .meal-save { background: #5c304b; border-color: #5c304b; color: #fff8f3; }
+.meal-dialog-crepes .meal-save:hover { background: #754260; }
+.meal-dialog-crepes .meal-footer { background: linear-gradient(110deg, #edb4cc, #f5d3e1); border-color: #94627d47; }
+.meal-dialog-crepes .meal-quantity { border-color: #94627d66; }
+.meal-dialog-crepes .meal-quantity button { background: #ffffffb3; color: #3d2537; }
+.meal-dialog-crepes .meal-quantity button:hover { background: #eeb5cd; }
+.meal-dialog-crepes .meal-close { background: #fff8f3ed; color: #3d2537; border-color: #7b617747; }
+.meal-dialog-crepes .meal-close:hover { background: #f3d7e3; }
+.meal-dialog-crepes :focus-visible { outline-color: #865268; }
+@media (max-width: 650px) {
+  .meal-dialog-crepes .meal-intro::after { background: linear-gradient(180deg, #f5d3e100 55%, #f5d3e1); }
+  .meal-dialog-crepes .meal-options { border-left: 0; border-top-color: #94627d40; }
+}
 .meal-choice-name { min-width: 0; overflow-wrap: anywhere; }
+
+/* Svaki ukus sladoleda ima zaseban broj kugli. */
+.meal-group-sweet-ice .meal-choices { grid-template-columns: 1fr; }
+.meal-count-choice { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; cursor: default; }
+.meal-option-copy { display: grid; gap: 4px; min-width: 0; }
+.meal-option-copy .meal-choice-name { font-size: 13px; }
+.meal-option-copy .meal-choice-price { margin-left: 0; font-size: 11px; }
+.meal-scoop-controls { display: flex; align-items: center; border: 1px solid #94627d66; border-radius: 999px; background: #fff8f380; }
+.meal-scoop-controls button { display: grid; place-items: center; flex-shrink: 0; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: #3d2537; font: 500 24px/1 var(--body); cursor: pointer; }
+.meal-scoop-controls button:hover { background: #eeb5cd; }
+.meal-scoop-controls button:disabled { opacity: .3; cursor: default; }
+.meal-scoop-controls output { min-width: 24px; text-align: center; color: #3d2537; font-size: 14px; font-variant-numeric: tabular-nums; }
+
+
+/* Topli narandžasti tonovi za izbor priloga u Slanom svetu. */
+.meal-dialog:not(.meal-dialog-crepes) {
+  border-color: #ffbd7970;
+  background: #542e19;
+}
+.meal-dialog:not(.meal-dialog-crepes) .meal-intro { background: #542e19; }
+.meal-dialog:not(.meal-dialog-crepes) .meal-intro::after {
+  background: linear-gradient(180deg, #542e1900 12%, #542e194d 40%, #542e19eb 71%, #542e19);
+}
+.meal-dialog:not(.meal-dialog-crepes) .meal-options {
+  background: radial-gradient(ellipse at 100% 0, #c778354d, transparent 65%), linear-gradient(145deg, #754022, #4b2b1b);
+  scrollbar-color: #d79359 #542e19;
+}
+.meal-dialog:not(.meal-dialog-crepes) .meal-options-heading > p,
+.meal-dialog:not(.meal-dialog-crepes) .meal-group-hint,
+.meal-dialog:not(.meal-dialog-crepes) .meal-note > span { color: #f1d5bc; }
+.meal-dialog:not(.meal-dialog-crepes) .meal-group legend { border-color: #ffc58d45; }
+.meal-dialog:not(.meal-dialog-crepes) .meal-choice,
+.meal-dialog:not(.meal-dialog-crepes) .meal-omission-choices label {
+  border-color: #ffc58d55;
+  background: #ffc58d12;
+}
+.meal-dialog:not(.meal-dialog-crepes) .meal-choice:hover { border-color: #ffb66d; background: #ffb66d24; }
+.meal-dialog:not(.meal-dialog-crepes) .meal-choice.is-picked,
+.meal-dialog:not(.meal-dialog-crepes) .meal-omission-choices .is-picked {
+  border-color: #ffb66d;
+  background: #ffd5aa;
+  color: #3a1a0b;
+}
+.meal-dialog:not(.meal-dialog-crepes) .meal-choice.is-picked .meal-choice-price { color: #71320f; }
+.meal-dialog:not(.meal-dialog-crepes) .meal-note textarea { border-color: #ffc58d66; background: #3b2317; }
+.meal-dialog:not(.meal-dialog-crepes) .meal-note textarea::placeholder { color: #d3b498; }
+.meal-dialog:not(.meal-dialog-crepes) .meal-footer { background: #693815; border-color: #ffc58d66; }
+.meal-dialog:not(.meal-dialog-crepes) .meal-quantity { border-color: #ffc58d70; }
+.meal-dialog:not(.meal-dialog-crepes) .meal-quantity button { background: #ffb66d24; color: #ffe0bf; }
+.meal-dialog:not(.meal-dialog-crepes) .meal-close { background: #77421feb; border-color: #ffc58d66; }
+.meal-dialog:not(.meal-dialog-crepes) .meal-close:hover { background: #95522b; }
+.meal-dialog:not(.meal-dialog-crepes) .meal-unit-price > span,
+.meal-dialog:not(.meal-dialog-crepes) .meal-unit-price small { color: #f1d5bc; }
+@media (max-width: 650px) {
+  .meal-dialog:not(.meal-dialog-crepes) .meal-intro::after { background: linear-gradient(180deg, #542e1900 55%, #542e19); }
+}

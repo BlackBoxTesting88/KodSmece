@@ -21,7 +21,7 @@ export default function CartReceipt({ showContinue = false, delivery = false, pa
           <p className="receipt-unit-price">{line.quantity} × {money(line.unitPrice)} po porciji</p>
           {line.item.isBundle && <p className="receipt-unit-price">{line.item.ingredients.join(' · ')}</p>}
           {(line.options.length > 0 || line.selection.omitted.length > 0) && <ul className="receipt-options">
-            {line.options.map(option => <li key={option.id}><span>{option.name}</span>{option.price > 0 && <span>+{money(option.price)}</span>}</li>)}
+            {line.options.map(option => <li key={option.id}><span>{option.quantity > 1 && `${option.quantity} × `}{option.name}</span>{option.price > 0 && <span>+{money(option.price * option.quantity)}</span>}</li>)}
             {line.selection.omitted.map(ingredient => <li key={ingredient}>{withoutIngredient(ingredient)}</li>)}
           </ul>}
           {line.selection.note && <p className="receipt-note">Napomena: {line.selection.note}</p>}

@@ -20,6 +20,7 @@ const categories: { id: Category; className: string; label: string; title: strin
   { id: 'obroci', className: 'shop-sweets', label: '04 / CRÊPES & COFFEE', title: 'Tortilje i sendviči.' },
   { id: 'dorucak', className: 'shop-sweets', label: '05 / DO 13 H', title: 'Doručak.' },
   { id: 'deserti', className: 'shop-sweets', label: '06 / JOŠ NEŠTO SLATKO', title: 'Poslastice.' },
+  { id: 'pice', className: 'shop-sweets', label: '07 / VREME ZA OSVEŽENJE', title: 'Piće.' },
 ];
 
 export default function Shop() {

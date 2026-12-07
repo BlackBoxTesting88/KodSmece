@@ -10,9 +10,10 @@ export type OptionGroup = {
   hint: string;
   max: number;
   single?: boolean;
+  repeatable?: boolean;
   options: MealOption[];
 };
-export type MealSelection = { optionIds: string[]; omitted: string[]; note: string };
+export type MealSelection = { optionIds: string[]; optionQuantities?: Record<string, number>; omitted: string[]; note: string };
 export const emptySelection = (): MealSelection => ({ optionIds: [], omitted: [], note: '' });
 
 const toppings: OptionGroup = {
@@ -63,16 +64,19 @@ const sweetGroups: OptionGroup[] = [
     { id: 'cream-malina', name: 'Još maline', price: 120 },
     { id: 'extra-cokoladice', name: 'Još čokoladica', price: 180 },
   ] },
-  { id: 'sweet-ice', title: 'Kugla sladoleda', hint: 'Izaberi ukus jedne dodatne kugle. Možeš i bez sladoleda.', max: 1, single: true, options: [
-    { id: 'ice-none', name: 'Bez sladoleda', price: 0, none: true },
+  { id: 'sweet-ice', title: 'Kugle sladoleda', hint: 'Izaberi ukuse i broj kugli. Možeš više kugli istog ukusa ili bez sladoleda. Cena je po kugli.', max: 20, repeatable: true, options: [
     ...iceCreamFlavors.map(([id, name, price]) => ({ id: 'ice-'+id, name, price })),
   ] },
 ];
 
-export function canCustomize(item: MenuItem) { return !item.isBundle && (Boolean(item.sweetExtras) || item.category === 'giros' || item.category === 'burgeri'); }
+export function canCustomize(item: MenuItem) { return !item.isBundle && (Boolean(item.sweetExtras) || (item.category === 'pice' && Boolean(item.flavors?.length)) || item.category === 'giros' || item.category === 'burgeri'); }
 
 export function optionGroups(item: MenuItem): OptionGroup[] {
   if (!canCustomize(item)) return [];
+  if (item.category === 'pice' && item.flavors) return [{
+    id: 'drink-version', title: 'Izaberi verziju', hint: 'Topla ili ledena kafa — po tvom ukusu.', max: 1, single: true,
+    options: item.flavors.map((name, index) => ({ id: 'flavor-'+index, name, price: 0 })),
+  }];
   if (item.sweetExtras) return [
     ...(item.flavors ? [{ id: 'sweet-flavor', title: 'Izaberi ukus', hint: 'Jedan ukus ili mix za ceo box.', max: 1, single: true,
       options: item.flavors.map((name, index) => ({ id: 'flavor-'+index, name, price: 0 })) }] : []),
@@ -107,20 +111,56 @@ export function normalizeSelection(item: MenuItem, input: unknown): MealSelectio
   const raw = (input && typeof input === 'object' ? input : {}) as Partial<MealSelection>;
   const requested = new Set(Array.isArray(raw.optionIds) ? raw.optionIds.filter(id => typeof id === 'string') : []);
   if (item.flavors && !item.flavors.some((_, index) => requested.has('flavor-'+index))) requested.add('flavor-0');
-  const selected = optionGroups(item).flatMap(group => group.options.filter(option => !option.none && requested.has(option.id)).slice(0, group.max));
+  const rawQuantities = raw.optionQuantities && typeof raw.optionQuantities === 'object' && !Array.isArray(raw.optionQuantities) ? raw.optionQuantities : {};
+  const optionQuantities: Record<string, number> = {};
+  const selected = optionGroups(item).flatMap(group => {
+    let remaining = group.max;
+    return group.options.flatMap(option => {
+      if (option.none || !requested.has(option.id) || remaining === 0) return [];
+      const rawCount = rawQuantities[option.id];
+      const count = group.repeatable && rawCount !== undefined
+        ? Number.isSafeInteger(rawCount) && rawCount > 0 ? Math.min(rawCount, remaining) : 0
+        : 1;
+      remaining -= count;
+      if (count > 1) optionQuantities[option.id] = count;
+      return count > 0 ? [option] : [];
+    });
+  });
   const addedIngredients = new Set(selected.map(option => option.ingredient));
   const omitted = Array.isArray(raw.omitted) ? raw.omitted : [];
   return {
     optionIds: selected.map(option => option.id).sort(),
+    ...(Object.keys(optionQuantities).length > 0 ? { optionQuantities } : {}),
     omitted: removableIngredients(item).filter(ingredient => omitted.includes(ingredient) && !addedIngredients.has(ingredient)).sort(),
     note: typeof raw.note === 'string' ? raw.note.replace(/\r\n/g, '\n').trim().slice(0, 200) : '',
   };
 }
 
+export function optionQuantity(selection: MealSelection, optionId: string) {
+  return selection.optionIds.includes(optionId) ? selection.optionQuantities?.[optionId] ?? 1 : 0;
+}
+
+export function setOptionQuantity(item: MenuItem, selection: MealSelection, optionId: string, quantity: number): MealSelection {
+  const normalized = normalizeSelection(item, selection);
+  const group = optionGroups(item).find(group => group.repeatable && group.options.some(option => option.id === optionId));
+  if (!group || !Number.isSafeInteger(quantity)) return normalized;
+  const otherCount = group.options.reduce((sum, option) => sum + (option.id === optionId ? 0 : optionQuantity(normalized, option.id)), 0);
+  const count = Math.max(0, Math.min(quantity, group.max - otherCount));
+  const optionIds = normalized.optionIds.filter(id => id !== optionId);
+  if (count > 0) optionIds.push(optionId);
+  const optionQuantities = { ...normalized.optionQuantities };
+  delete optionQuantities[optionId];
+  if (count > 1) optionQuantities[optionId] = count;
+  return normalizeSelection(item, { ...normalized, optionIds, optionQuantities });
+}
+
 export function selectedOptions(item: MenuItem, selection: MealSelection) {
-  return optionGroups(item).flatMap(group => group.options.filter(option => selection.optionIds.includes(option.id) && !option.none));
+  const normalized = normalizeSelection(item, selection);
+  return optionGroups(item).flatMap(group => group.options
+    .filter(option => normalized.optionIds.includes(option.id) && !option.none)
+    .map(option => ({ ...option, quantity: optionQuantity(normalized, option.id) })));
 }
 
 export function unitPrice(item: MenuItem, selection: MealSelection) {
-  return item.price + selectedOptions(item, normalizeSelection(item, selection)).reduce((sum, option) => sum + option.price, 0);
+  return item.price + selectedOptions(item, selection).reduce((sum, option) => sum + option.price * option.quantity, 0);
 }
